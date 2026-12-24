@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import ToastFeedback from "./AdminToast";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PaymentButton from "./PaymentButton";
+import { STUDENT_NAME_KEY } from "./academy/NameCertificate";
 import { formatMoney } from "@/lib/money/format";
 
 // A coupon only affects the total once the server confirms it, and the pay
@@ -17,6 +18,11 @@ export default function CheckoutForm({ courseId, email, currency, amountMinor, i
   const [message, setMessage] = useState("");
   const [total, setTotal] = useState(amountMinor);
   const [showPassword, setShowPassword] = useState(false);
+  const nameField = useRef(null);
+  // carry over the name typed on the academy page certificate
+  useEffect(() => {
+    try { if (nameField.current && !nameField.current.value) nameField.current.value = sessionStorage.getItem(STUDENT_NAME_KEY) || ""; } catch { /* private window */ }
+  }, []);
   const loginHref = "/login?next="+encodeURIComponent("/checkout/"+courseId);
 
   const typed = code.trim();
@@ -87,7 +93,7 @@ export default function CheckoutForm({ courseId, email, currency, amountMinor, i
       <section className="checkout-step-block">
         <div className="checkout-block-heading"><h2>Your details</h2>{guest?<Link href={loginHref}>Have an account? Log in</Link>:!verified&&<span className="checkout-pending">Verification needed</span>}</div>
         {guest?<div className="checkout-fields">
-          <label>Full name<input name="fullName" autoComplete="name" maxLength={120} required/><small>This name appears on your certificate.</small></label>
+          <label>Full name<input ref={nameField} name="fullName" autoComplete="name" maxLength={120} required/><small>This name appears on your certificate.</small></label>
           <label>Email<input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required/><small>Your course is linked to this address.</small></label>
           <label htmlFor="checkout-password">Create a password</label>
           <div className="checkout-password"><input id="checkout-password" name="password" type={showPassword?"text":"password"} autoComplete="new-password" minLength={8} maxLength={72} required aria-describedby="checkout-password-hint"/><button type="button" aria-pressed={showPassword} aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(!showPassword)}>{showPassword?"Hide":"Show"}</button></div>

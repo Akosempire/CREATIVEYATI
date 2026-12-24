@@ -29,7 +29,9 @@ Three pages share one layout: a fixed intro panel on the left and an image-led s
 
 Academy selling path: `lib/content/academy.js` owns the academy page words (reviews stay hidden until `REVIEWS` has real ones); price, lesson counts and lengths always come from the published course. Every Enroll button goes to `/checkout/<course id>`, where a signed-out buyer's account is opened by `app/api/checkout/account` (paid courses only) and the email is confirmed after payment through `/auth/confirm-email`.
 
-Brand: white, ink `#080808`, hairlines `#e8e8e8`, brand green `#174c38` as the one accent (buttons, avatar, progress, credits). Never pair green with black text. Fonts: Geist (everything), Inter 600 (buttons), Kantumruy Pro (badge/labels).
+`/academy` has its own look, all in `app/academy/academy.css` under `.ac`: deep green room, Young Serif headings, brass only on the certificate and handwritten notes (Caveat). `Components/academy/NameCertificate.jsx` puts the visitor's name on a sample certificate and carries it into checkout. `STUDENT_FACES` takes photos only of students who agreed.
+
+Brand elsewhere: white, ink `#080808`, hairlines `#e8e8e8`, brand green `#174c38` as the one accent (buttons, avatar, progress, credits). Never pair green with black text. Fonts: Geist (everything), Inter 600 (buttons), Kantumruy Pro (badge/labels).
 
 ## Conventions
 

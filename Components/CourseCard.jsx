@@ -17,7 +17,7 @@ export default function CourseCard({ course }) {
         {meta.length > 0 && <ul className="course-card-meta">{meta.map((item) => <li key={item}>{item}</li>)}</ul>}
         <div className="course-card-foot">
           <strong>{price === 0 ? "Free" : formatMoney(price, course.currency)}</strong>
-          <span className="course-card-cta">View course<span aria-hidden="true"> →</span></span>
+          <span className="course-card-cta">{price === 0 ? "Start learning" : "Buy course"}<span aria-hidden="true"> →</span></span>
         </div>
       </div>
     </Link>

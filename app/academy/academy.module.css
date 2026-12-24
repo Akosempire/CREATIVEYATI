@@ -33,17 +33,18 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .modalBox h2:focus { outline: 0; }
 
 /* ---- hero ---- */
-.page > .hero { position: relative; display: grid; place-items: center; min-height: 100svh; padding: 110rem 24rem 60rem; text-align: center; isolation: isolate; }
+.page > .hero { position: relative; display: grid; align-items: end; min-height: 100svh; padding: 110rem 24rem 56rem; isolation: isolate; }
+.hero .pair, .hero .laurels { justify-content: flex-start; }
 .hero > .loop, .final > .loop { z-index: -1; }
 .hero > .loop::after, .final > .loop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000000a8, #00000094 45%, #000 100%); }
-.hero h1 { margin: 18rem 0 34rem; font-size: 64rem; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
-.hero h1 > span { display: block; overflow: hidden; padding: .04em .06em .16em; margin-bottom: -.16em; }
+.hero h1 { margin: 0 0 30rem; font-size: 64rem; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
+.hero h1 > span { display: block; overflow: hidden; padding: .04em .06em .16em; margin: 0 0 -.16em -.11em; }
 .hero h1 > span > span { display: block; }
 .laurels { display: flex; flex-wrap: wrap; justify-content: center; gap: 16rem 40rem; margin-top: 44rem !important; }
 .laurels li { display: flex; align-items: center; gap: 7rem; }
 .laurels svg { flex: 0 0 auto; width: 19rem; height: 50rem; color: var(--lit); }
 .laurels .flip { transform: scaleX(-1); }
-.laurels p { max-width: 150rem; color: #ffffffd9; font-size: 14rem; line-height: 1.25; }
+.laurels p { text-align: center; max-width: 150rem; color: #ffffffd9; font-size: 14rem; line-height: 1.25; }
 .laurels strong { display: block; color: #fff; font-size: 23rem; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
 
 /* ---- scroll-glide list ---- */
@@ -189,8 +190,8 @@ html:has(.page) :global(.pwa-install) { display: none; }
   .page { --h2: 33rem; font-size: 17rem; }
   .page > section { padding: 76rem 18rem; }
   .pair { flex-direction: column; } .pair > * { width: 100%; }
-  .page > .hero { padding: 90rem 18rem 34rem; align-items: end; }
-  .hero h1 { margin: 14rem 0 26rem; font-size: 42rem; text-wrap: balance; }
+  .page > .hero { padding: 90rem 18rem 34rem; }
+  .hero h1 { margin: 0 0 24rem; font-size: 42rem; text-wrap: balance; }
   .laurels { flex-wrap: nowrap; justify-content: space-between; gap: 4rem; margin-top: 28rem !important; }
   .laurels li { gap: 2rem; } .laurels svg { width: 14rem; height: 38rem; } .laurels p { max-width: 82rem; font-size: 12.5rem; } .laurels strong { font-size: 18rem; }
   .lede, .teacher p { font-size: 19rem; }

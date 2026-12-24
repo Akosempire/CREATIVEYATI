@@ -104,7 +104,6 @@ export default async function AcademyPage() {
     <section className={css.hero}>
       <LoopFilm film={heroFilm} priority />
       <div>
-        <p className={css.label} data-m="hero-after">{SCREEN.brand}</p>
         <h1 data-m="hero" aria-label={SCREEN.hero.join(" ")}>{SCREEN.hero.map((line) => <span key={line} aria-hidden="true"><span>{line}</span></span>)}</h1>
         <div className={css.pair} data-m="hero-after"><PressButton href={cta.href}>{cta.label}</PressButton><FilmButton film={showreel}>Watch the showreel</FilmButton></div>
         <Laurels items={laurels} />

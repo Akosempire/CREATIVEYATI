@@ -15,7 +15,7 @@ export default function CourseCheck({ modules, cta }) {
   const wanted = answers[1] ? modules.find((module) => new RegExp(answers[1].match, "i").test(module.title)) || modules[0] : null;
   const first = answers[0] === CHECK[0].options[0] ? modules[0] : wanted;
   return <>
-    <button type="button" className={`${css.pill} ${css.amber}`} onClick={() => setOpen(true)}>Take the quiz <i aria-hidden="true">→</i></button>
+    <button type="button" className={`${css.pill} ${css.brand}`} onClick={() => setOpen(true)}>Take the quiz <i aria-hidden="true">→</i></button>
     {open && <Modal label="Where to start" onClose={close}>
       {question ? <>
         <p className={css.label}>[ {step + 1} of {CHECK.length} ]</p>
@@ -25,7 +25,7 @@ export default function CourseCheck({ modules, cta }) {
         <p className={css.label}>[ Start here ]</p>
         <h2>Module {modules.indexOf(first) + 1}: {first.title}</h2>
         <p>{first === wanted ? `It has ${first.lessons} ${first.lessons === 1 ? "lesson" : "lessons"} on exactly that. The other modules are yours too, whenever you want them.` : `Begin with the basics, then move on to module ${modules.indexOf(wanted) + 1}, ${wanted.title}. Both are included.`}</p>
-        <Link className={`${css.pill} ${css.amber}`} href={cta.href}>{cta.label} <i aria-hidden="true">→</i></Link>
+        <Link className={`${css.pill} ${css.brand}`} href={cta.href}>{cta.label} <i aria-hidden="true">→</i></Link>
       </div>}
     </Modal>}
   </>;

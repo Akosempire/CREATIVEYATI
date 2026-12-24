@@ -51,14 +51,14 @@ export default function ScreenNav({ cta = null, signedIn = false, links = [], so
 
   return <>
     <header className={css.bar} data-away={(away && !open) || undefined}>
-      <Link href="/academy" className={css.mark} aria-label={`${SCREEN.brand}, home`}>{SCREEN.monogram}</Link>
+      <Link href="/academy" className={css.mark} ><img src="/idayat-ibrahim.jpg" alt="" width={34} height={34} />{SCREEN.brand}</Link>
       <div>
         <button type="button" ref={button} className={css.pill} aria-expanded={open} onClick={() => setOpen(true)}>Menu</button>
         {cta && <Link href={cta.href} className={css.pill}>{cta.label} <i aria-hidden="true">→</i></Link>}
       </div>
     </header>
     {open && createPortal(<div className={css.menu} ref={panel} role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent>
-      <div className={css.menuBar}><span className={css.mark} aria-hidden="true">{SCREEN.monogram}</span><button type="button" className={`${css.pill} ${css.white}`} onClick={close}>Close</button></div>
+      <div className={css.menuBar}><span className={css.mark} aria-hidden="true"><img src="/idayat-ibrahim.jpg" alt="" width={34} height={34} />{SCREEN.brand}</span><button type="button" className={`${css.pill} ${css.white}`} onClick={close}>Close</button></div>
       <div className={css.menuBody}>
         <nav aria-label="Pages"><h2>Pages</h2>
           <ul className={css.small}>{pages.map(([href, label]) => <li key={href}><Link href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>{label}</Link></li>)}</ul>
@@ -66,7 +66,7 @@ export default function ScreenNav({ cta = null, signedIn = false, links = [], so
         </nav>
         <nav aria-label="Course"><h2>Course</h2>
           <ul className={css.large}>{course.map(([href, label]) => <li key={label}><Link href={href} onClick={close}>{label}</Link></li>)}</ul>
-          <Link href={signedIn ? "/learn" : "/login"} onClick={close} className={`${css.pill} ${css.amber}`}>{signedIn ? "My learning" : "Log in"}</Link>
+          <Link href={signedIn ? "/learn" : "/login"} onClick={close} className={`${css.pill} ${css.brand}`}>{signedIn ? "My learning" : "Log in"}</Link>
         </nav>
       </div>
       <p className={css.menuFoot}><span>© {new Date().getFullYear()} {SCREEN.brand}</span><span>{SCREEN.tagline}</span></p>

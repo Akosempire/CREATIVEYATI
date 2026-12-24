@@ -2,11 +2,11 @@
    courses, checkout, sign-in, payment and certificate checks keep their own
    layouts and only change light, type and buttons. loads after site-language. */
 body:has(.sl-screen) {
-  --s-amber: #ffa200; --s-dim: #ffffffb0; --s-line: #ffffff38;
-  --k-ink: #fff; --k-ink-80: #ffffffd0; --k-ink-60: var(--s-dim); --k-ink-50: var(--s-dim); --k-ink-15: #ffa20040; --k-muted: var(--s-dim);
-  --k-line: var(--s-line); --k-stone: #1c1c1c; --k-stone-2: #262626; --k-paper: #000; --k-paper-2: #000; --k-accent: #ffa200; --k-accent-hover: #fff;
-  --k-sans: "Schibsted", system-ui, sans-serif; --k-ui: "Martian", monospace; --k-badge: "Martian", monospace;
-  --background: #000; --foreground: #fff; --muted: var(--s-dim); --muted-foreground: var(--s-dim); --border: var(--s-line); --accent: #ffa200; --accent-foreground: #000; --site-accent: #ffa200;
+  --s-brand: #174c38; --s-lit: #6fcba5; --s-dim: #ffffffb0; --s-line: #ffffff38;
+  --k-ink: #fff; --k-ink-80: #ffffffd0; --k-ink-60: var(--s-dim); --k-ink-50: var(--s-dim); --k-ink-15: #6fcba540; --k-muted: var(--s-dim);
+  --k-line: var(--s-line); --k-stone: #1c1c1c; --k-stone-2: #262626; --k-paper: #000; --k-paper-2: #000; --k-accent: #174c38; --k-accent-hover: #1f6249;
+  --k-sans: "Geist Brand", system-ui, sans-serif; --k-ui: Inter, "Geist Brand", sans-serif; --k-badge: "Kantumruy Brand", sans-serif;
+  --background: #000; --foreground: #fff; --muted: var(--s-dim); --muted-foreground: var(--s-dim); --border: var(--s-line); --accent: #174c38; --accent-foreground: #fff; --site-accent: #174c38;
   background: #000; color: #fff; color-scheme: dark;
 }
 html:has(.sl-screen) { background: #000; }
@@ -17,23 +17,23 @@ body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-not
 body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note) :is(p, small, dt, li small, .course-card-meta, .checkout-provider-note, .checkout-footnote, .checkout-assurance, .checkout-includes, .module-meta, .lesson-state, .lesson-duration, .fm-auth-lede):not(.print-document *) { color: var(--s-dim); }
 body:has(.sl-screen) .public-page:not(.project-page) { padding-top: 76px; }
 body:has(.sl-screen) :is(.public-page, .fm-auth) h1 { letter-spacing: -.045em; }
-body:has(.sl-screen.sl-screen.sl-screen) .public-page em { color: var(--s-amber); opacity: 1; }
-body:has(.sl-screen) :is(a, button, input, select, textarea, summary):focus-visible { outline-color: var(--s-amber); }
+body:has(.sl-screen.sl-screen.sl-screen) .public-page em { color: var(--s-lit); opacity: 1; }
+body:has(.sl-screen) :is(a, button, input, select, textarea, summary):focus-visible { outline-color: var(--s-lit); }
 
 /* ---- surfaces: hairline boxes, 8px, as on the academy page ---- */
 body:has(.sl-screen) :is(.course-card, .catalog-empty, .checkout-order-box, .checkout-order-totals, .checkout-step-block, .checkout-order-item, .checkout-account, .checkout-provider, .course-enroll, .course-banner, .course-cta-row, .fm-auth-card, .empty-state) { border-radius: 8px; }
-body:has(.sl-screen.sl-screen.sl-screen) .public-page :is(.course-price strong, .course-card-foot strong, .checkout-final-total dd, .checkout-pay-review strong) { color: var(--s-amber); font-weight: 800; letter-spacing: -.045em; }
-body:has(.sl-screen.sl-screen.sl-screen) .public-page .instructor-mark { background: var(--s-amber) !important; color: #000 !important; }
-body:has(.sl-screen.sl-screen.sl-screen) .public-page .checkout-choice-check { background: var(--s-amber) !important; color: #000 !important; }
+body:has(.sl-screen.sl-screen.sl-screen) .public-page :is(.course-price strong, .course-card-foot strong, .checkout-final-total dd, .checkout-pay-review strong) { color: var(--s-lit); font-weight: 800; letter-spacing: -.045em; }
+body:has(.sl-screen.sl-screen.sl-screen) .public-page .instructor-mark { background: var(--s-brand) !important; color: #fff !important; }
+body:has(.sl-screen.sl-screen.sl-screen) .public-page .checkout-choice-check { background: var(--s-brand) !important; color: #fff !important; }
 body:has(.sl-screen.sl-screen.sl-screen) .public-page .progress-track { background: #ffffff33 !important; }
-body:has(.sl-screen.sl-screen.sl-screen) .public-page .progress-track i { background: var(--s-amber); }
+body:has(.sl-screen.sl-screen.sl-screen) .public-page .progress-track i { background: var(--s-lit); }
 body:has(.sl-screen) .k-hatch { display: none; }
 body:has(.sl-screen) .sl-footer { border-top: 1px solid var(--s-line) !important; }
 
 /* ---- buttons and chips ---- */
-body:has(.sl-screen.sl-screen.sl-screen.sl-screen) :is(.button, .checkout-pay, .bk) { min-height: 46px; height: auto; padding: 0 20px; border: 1px solid var(--s-amber); border-radius: 99px; background: var(--s-amber) !important; color: #000 !important; box-shadow: none; font: 500 12px/1.3 "Martian", monospace; font-variation-settings: "wdth" 112.5; letter-spacing: 0; text-transform: uppercase; }
+body:has(.sl-screen.sl-screen.sl-screen.sl-screen) :is(.button, .checkout-pay, .bk) { min-height: 46px; height: auto; padding: 0 20px; border: 1px solid #ffffff3d; border-radius: 99px; background: var(--s-brand) !important; color: #fff !important; box-shadow: none; font: 600 14px/1.3 Inter, "Geist Brand", sans-serif; letter-spacing: 0; }
 body:has(.sl-screen.sl-screen.sl-screen.sl-screen) :is(.button, .checkout-pay, .bk) :is(span, i) { color: inherit !important; }
-body:has(.sl-screen.sl-screen.sl-screen.sl-screen) :is(.button, .checkout-pay, .bk):hover:not(:disabled) { border-color: #fff; background: #fff !important; }
+body:has(.sl-screen.sl-screen.sl-screen.sl-screen) :is(.button, .checkout-pay, .bk):hover:not(:disabled) { border-color: #ffffff80; background: #1f6249 !important; }
 body:has(.sl-screen.sl-screen.sl-screen.sl-screen) .button.button-secondary:not(:hover) { border-color: #ffffff80; background: #000 !important; color: #fff !important; }
 body:has(.sl-screen.sl-screen.sl-screen.sl-screen) .checkout-pay { min-height: 56px; border-radius: 99px; }
 body:has(.sl-screen) .bk canvas { display: none; }
@@ -42,7 +42,7 @@ body:has(.sl-screen.sl-screen) .catalog-categories button[aria-pressed=true] { b
 
 /* ---- fields ---- */
 body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note) :is(input:not([type=checkbox], [type=radio], [type=hidden]), textarea, select) { border-color: #ffffff59; background: #111; color: #fff; box-shadow: none; }
-body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note) :is(input, textarea, select):focus { border-color: var(--s-amber); }
+body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note) :is(input, textarea, select):focus { border-color: var(--s-lit); }
 body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth) :is(input, textarea)::placeholder { color: #ffffff80; }
 body:has(.sl-screen.sl-screen.sl-screen) .checkout-discount-input button, body:has(.sl-screen.sl-screen.sl-screen) .password-visibility { border-color: #ffffff59; background: transparent; color: #fff; }
 body:has(.sl-screen) .pwa-install button { border-color: var(--s-line); background: #000; color: var(--s-dim); }

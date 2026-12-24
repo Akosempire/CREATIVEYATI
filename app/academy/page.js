@@ -28,7 +28,7 @@ export const metadata = {
 };
 
 const Arrow = () => <i aria-hidden="true">→</i>;
-function Pill({ href, tone = "amber", children }) { return <Link className={`${css.pill} ${css[tone]}`} href={href}>{children} <Arrow /></Link>; }
+function Pill({ href, tone = "brand", children }) { return <Link className={`${css.pill} ${css[tone]}`} href={href}>{children} <Arrow /></Link>; }
 
 // module names are typed in capitals in the admin; read them as titles here
 function titleCase(text) {
@@ -162,7 +162,7 @@ export default async function AcademyPage() {
 
     <section className={css.finder}>
       <h2>{SCREEN.finder}</h2>
-      <div className={css.pair}>{modules.length > 0 && <CourseCheck cta={cta} modules={modules.map((module) => ({ title: module.title, lessons: module.lessons.length }))} />}<Link className={`${css.pill} ${css.amber}`} href="#pricing">See the price <Arrow /></Link></div>
+      <div className={css.pair}>{modules.length > 0 && <CourseCheck cta={cta} modules={modules.map((module) => ({ title: module.title, lessons: module.lessons.length }))} />}<Link className={`${css.pill} ${css.brand}`} href="#pricing">See the price <Arrow /></Link></div>
       {showreel && <div className={css.feature}><div data-m="grow"><LoopFilm film={showreel} /><FilmButton film={showreel} className={css.play} label={`Play ${showreel.title}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor" /></svg></FilmButton></div></div>}
       <div className={css.rows}><h3>Who it’s for</h3><ul>{AUDIENCE.map((item) => <li key={item}>{item}</li>)}</ul></div>
     </section>

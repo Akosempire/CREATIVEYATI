@@ -10,12 +10,14 @@ import { formatMoney } from "@/lib/money/format";
 // A coupon only affects the total once the server confirms it, and the pay
 // button is held back while a code is typed but not yet applied, so the amount
 // shown and the amount charged can never disagree.
-export default function CheckoutForm({ courseId, email, currency, amountMinor, isFree, course, verified = true }) {
+export default function CheckoutForm({ courseId, email, currency, amountMinor, isFree, course, verified = true, guest = false, includes = [] }) {
   const [code, setCode] = useState("");
   const [status, setStatus] = useState("idle");
   const [applied, setApplied] = useState(null);
   const [message, setMessage] = useState("");
   const [total, setTotal] = useState(amountMinor);
+  const [showPassword, setShowPassword] = useState(false);
+  const loginHref = "/login?next="+encodeURIComponent("/checkout/"+courseId);
 
   const typed = code.trim();
   const awaitingApply = Boolean(typed && (!applied || typed !== applied.code));
@@ -62,15 +64,16 @@ export default function CheckoutForm({ courseId, email, currency, amountMinor, i
     <header className="checkout-introduction">
       <Link className="checkout-back" href={"/courses/"+course.slug}>&larr; Back to course</Link>
       <p className="checkout-kicker">AI VIDEO CREATOR / ACADEMY</p>
-      <h1>Checkout</h1><p>A new chapter. One simple step.</p>
+      <h1>Checkout</h1><p>{guest?"Your details, then payment. Your course opens straight after.":"One step left. Your course opens straight after payment."}</p>
     </header>
     <aside className="checkout-order" aria-label="Order summary">
       <div className="checkout-order-box">
         <div className="checkout-block-heading"><h2>Your course</h2><Link href={"/courses/"+course.slug}>View course</Link></div>
         <div className="checkout-order-item">
           {course.coverImageUrl&&<Image src={course.coverImageUrl} alt="" width={80} height={80} unoptimized style={{objectPosition:`${course.coverFocalX??50}% ${course.coverFocalY??50}%`}}/>}
-          <div><h3>{course.title}</h3><p>{course.moduleCount} modules &middot; {course.lessonCount} lessons</p><span>Single course enrolment</span></div>
+          <div><h3>{course.title}</h3><p>{course.moduleCount} modules &middot; {course.lessonCount} lessons</p><span>One-time payment</span></div>
         </div>
+        {includes.length>0&&<ul className="checkout-includes">{includes.map(item=><li key={item}>{item}</li>)}</ul>}
       </div>
       <dl className="checkout-order-totals" aria-live="polite">
         <div><dt>Course price</dt><dd>{money(course.priceMinor)}</dd></div>
@@ -82,16 +85,19 @@ export default function CheckoutForm({ courseId, email, currency, amountMinor, i
     </aside>
     <form className="checkout-action-column" onSubmit={event=>{event.preventDefault(); if(verified&&typed)apply();}}>
       <section className="checkout-step-block">
-        <div className="checkout-block-heading"><h2><span>01</span> Your account</h2><span className={verified?"checkout-verified":"checkout-pending"}>{verified?"Verified":"Verification needed"}</span></div>
-        <div className="checkout-account"><span className="checkout-account-icon" aria-hidden="true">@</span><div><strong>Course access will be linked to</strong><p>{email}</p></div></div>
+        <div className="checkout-block-heading"><h2>Your details</h2>{guest?<Link href={loginHref}>Have an account? Log in</Link>:!verified&&<span className="checkout-pending">Verification needed</span>}</div>
+        {guest?<div className="checkout-fields">
+          <label>Full name<input name="fullName" autoComplete="name" maxLength={120} required/><small>This name appears on your certificate.</small></label>
+          <label>Email<input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required/><small>Your course is linked to this address.</small></label>
+          <label htmlFor="checkout-password">Create a password</label>
+          <div className="checkout-password"><input id="checkout-password" name="password" type={showPassword?"text":"password"} autoComplete="new-password" minLength={8} maxLength={72} required aria-describedby="checkout-password-hint"/><button type="button" aria-pressed={showPassword} aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(!showPassword)}>{showPassword?"Hide":"Show"}</button></div>
+          <small id="checkout-password-hint">At least 8 characters.</small>
+          <input className="checkout-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
+        </div>:<div className="checkout-account"><span className="checkout-account-icon" aria-hidden="true">@</span><div><strong>Course access will be linked to</strong><p>{email}</p></div></div>}
         {!verified&&<Link className="checkout-verification-link" href={"/verify-email?next="+encodeURIComponent("/checkout/"+courseId)}>Verify your email to continue &rarr;</Link>}
       </section>
-      <section className="checkout-step-block">
-        <div className="checkout-block-heading"><h2><span>02</span> Course access</h2></div>
-        <div className="checkout-access-choice"><span className="checkout-choice-check" aria-hidden="true">&#10003;</span><strong>Learn in your student dashboard</strong><p>{isFree?"Your course appears after enrolment.":"Your course appears once payment is confirmed."}</p></div>
-      </section>
       {!isFree&&<section className="checkout-step-block">
-        <div className="checkout-block-heading"><h2><span>03</span> Payment</h2></div>
+        <div className="checkout-block-heading"><h2>Payment</h2></div>
         <div className="checkout-provider"><span className="checkout-choice-check" aria-hidden="true">&#10003;</span><strong>Bachs</strong><p>Secure online checkout</p></div>
         <p className="checkout-provider-note">Continue to Bachs to choose an available payment method and complete your purchase.</p>
         <div className="checkout-discount">
@@ -104,9 +110,9 @@ export default function CheckoutForm({ courseId, email, currency, amountMinor, i
         </div>
       </section>}
       <div className="checkout-pay-review"><span>Total to {isFree?"enrol":"pay"}</span><strong>{money(total)}</strong></div>
-      {verified?<PaymentButton courseId={courseId} isFree={isFree} couponCode={applied?.code||""} amountMinor={total} currency={currency} disabled={status==="applying"||awaitingApply}/>:<Link className="button checkout-pay" href={"/verify-email?next="+encodeURIComponent("/checkout/"+courseId)}>Verify email to continue</Link>}
+      {verified?<PaymentButton guest={guest} loginHref={loginHref} courseId={courseId} isFree={isFree} couponCode={applied?.code||""} amountMinor={total} currency={currency} disabled={status==="applying"||awaitingApply}/>:<Link className="button checkout-pay" href={"/verify-email?next="+encodeURIComponent("/checkout/"+courseId)}>Verify email to continue</Link>}
       <div className="checkout-assurance"><span><i aria-hidden="true">&#10003;</i> Account-linked access</span><span><i aria-hidden="true">&#10003;</i> {isFree?"No payment required":"Payment handled by Bachs"}</span></div>
-      <p className="checkout-footnote">{isFree?"Enrol to add this course to your dashboard.":"Your card details are entered on the payment provider&apos;s page."}</p>
+      <p className="checkout-footnote">{isFree?"Enrol to add this course to your dashboard.":"Your card details are entered on the payment provider’s page."}</p>
     </form>
   </div>;
 }

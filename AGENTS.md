@@ -27,6 +27,8 @@ Three pages share one layout: a fixed intro panel on the left and an image-led s
 | `Components/PublicHeader.jsx` / `PublicFooter.jsx` | Every other public page: TopBar + `site/site-language.css` (scoped to `body:has(.sl-nav)`, so admin and the student area are untouched) + scroll reveal. |
 | `lib/video-aspect.js` | Works out a video's real shape (upload metadata, Drive thumbnail, YouTube letterbox, `/shorts/`), admin orientation is the fallback. |
 
+Academy selling path: `lib/content/academy.js` owns the academy page words (reviews stay hidden until `REVIEWS` has real ones); price, lesson counts and lengths always come from the published course. Every Enroll button goes to `/checkout/<course id>`, where a signed-out buyer's account is opened by `app/api/checkout/account` (paid courses only) and the email is confirmed after payment through `/auth/confirm-email`.
+
 Brand: white, ink `#080808`, hairlines `#e8e8e8`, brand green `#174c38` as the one accent (buttons, avatar, progress, credits). Never pair green with black text. Fonts: Geist (everything), Inter 600 (buttons), Kantumruy Pro (badge/labels).
 
 ## Conventions

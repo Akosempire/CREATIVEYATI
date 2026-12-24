@@ -188,3 +188,8 @@
 .pwa-install { padding:16px 5%; background:#fff; color:#395747; font-size:13px; }
 .pwa-install button { border:1px solid #dce4de; border-radius:10px; padding:10px 16px; background:#fff; cursor:pointer; }
 .pwa-install p { max-width:600px; line-height:1.6; }
+
+/* ---- price box at the top of a course page ---- */
+.course-cta-row { width:fit-content; max-width:100%; margin-inline:auto; padding:18px 22px; border:1px solid var(--border); border-radius:16px; }
+.course-cta-row .course-price strong { display:block; font-size:1.7rem; font-weight:500; letter-spacing:-.04em; line-height:1.15; }
+.course-cta-row .course-price small { font-size:.78rem; color:var(--muted); }

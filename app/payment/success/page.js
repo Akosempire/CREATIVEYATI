@@ -43,6 +43,9 @@ export default async function PaymentSuccessPage({ searchParams }) {
   const failed = !confirmed && ["failed", "abandoned"].includes(order.payment_status);
   const courseTitle = order.courses.title;
 
+  // straight into the course: /learn/<slug> opens lesson 1 on a first visit
+  if (confirmed && owns) redirect(`/learn/${order.courses.slug}`);
+
   let heading = "Payment is still being verified.";
   let body = verifyError || "We have not received confirmation from Bachs yet. Your card has not been charged twice — retry verification in a moment.";
   if (confirmed) { heading = "You’re enrolled."; body = `${courseTitle} is now available in your learning area.`; }
@@ -56,7 +59,6 @@ export default async function PaymentSuccessPage({ searchParams }) {
       <p>{body}</p>
       <p className="secure-note">Order {order.reference}</p>
 
-      {confirmed && owns && <Link className="button" href={`/learn/${order.courses.slug}`}>Start learning</Link>}
       {confirmed && !owns && <Link className="button" href={`/login?next=${encodeURIComponent(successPath)}`}>Sign in to open your course</Link>}
       {confirmed && !owns && <p className="secure-note">Payment is confirmed for {order.reference}. Sign in with the account that made this purchase to open it.</p>}
 

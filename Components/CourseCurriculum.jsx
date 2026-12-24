@@ -9,19 +9,21 @@ const typeIcon = { video: "video", mixed: "video", pdf: "doc", text: "doc", exte
 
 export default function CourseCurriculum({ sections = [], courseSlug = "", enrolled = false, activeLessonId = "", progressIds = [], inert = false, variant = "overview", defaultOpenId = "" }) {
   const modules = sections.filter((section) => section?.lessons?.length);
-  const [openId, setOpenId] = useState(defaultOpenId || modules[0]?.id || "");
+  // the sales view shows every lesson title; the learning sidebar opens one module
+  const [openIds, setOpenIds] = useState(() => variant === "overview" ? modules.map((section) => section.id) : [defaultOpenId || modules[0]?.id || ""]);
+  const toggle = (id) => setOpenIds((ids) => ids.includes(id) ? ids.filter((item) => item !== id) : variant === "overview" ? [...ids, id] : [id]);
   const doneSet = new Set(progressIds);
 
   return <div className={`curriculum-accordion is-${variant}`}>
     {modules.map((section, index) => {
       const lessons = section.lessons;
-      const open = openId === section.id;
+      const open = openIds.includes(section.id);
       const done = lessons.filter((lesson) => doneSet.has(lesson.id)).length;
       const duration = moduleDuration(lessons);
       const progress = lessons.length ? Math.round(done / lessons.length * 100) : 0;
       return <section key={section.id} className="curriculum-module" data-open={open || undefined}>
         <h3 className="module-head">
-          <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : section.id)}>
+          <button type="button" aria-expanded={open} onClick={() => toggle(section.id)}>
             <span className="module-index">{String(index + 1).padStart(2, "0")}</span>
             <span className="module-name">{section.title}</span>
             <span className="module-meta">{lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}{duration ? ` · ${formatDuration(duration)}` : ""}</span>

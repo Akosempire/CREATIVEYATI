@@ -33,7 +33,7 @@ export function Avatar({ src, name, size = 32 }) {
   </span>;
 }
 
-export default function TopBar({ site = {}, signedIn = false, className = "" }) {
+export default function TopBar({ site = {}, signedIn = false, className = "", cta = null }) {
   const [open, setOpen] = useState(false);
   const button = useRef(null);
   const firstLink = useRef(null);
@@ -61,6 +61,7 @@ export default function TopBar({ site = {}, signedIn = false, className = "" }) 
         <Avatar src={site.profileImage} name={name} />
         <RollText text={name} />
       </Link>
+      {cta && <Link href={cta.href} className="tb-cta" onClick={close}>{cta.label}</Link>}
       <button type="button" ref={button} className={`tb-burger${open ? " is-open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="tb-sheet" onClick={() => setOpen((v) => !v)}>
         <span /><span />
       </button>

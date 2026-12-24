@@ -11,7 +11,7 @@ export const metadata = { title: "Courses", description: "Practical courses in A
 export default async function CoursesPage() {
   const [site, courses, socialLinks] = await Promise.all([getSiteContent(), getPublishedCourses(), getPublicSocialLinks()]);
   const featured = courses.find(course => course.featured) || courses[0];
-  return <main className="public-page learning-store"><PublicHeader site={site} current="/courses"/>
+  return <main className="public-page learning-store"><PublicHeader site={site} cta={featured ? { label: "Enroll", href: `/checkout/${featured.id}` } : null}/>
     <div className="learning-container">
       <section className="catalog-hero">
         <div className="catalog-intro"><p className="eyebrow">AI VIDEO CREATOR / THE ACADEMY</p>

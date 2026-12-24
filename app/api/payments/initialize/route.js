@@ -1,7 +1,7 @@
 import { getStudentUser, createSupabaseServiceClient } from "@/lib/supabase/server";
 import { createOrderReference, initialiseCheckout } from "@/lib/payments/provider";
 import { quoteCourse, applyCoupon, QuoteError, pendingOrderMatchesQuote } from "@/lib/payments/quote";
-import { sendCourseConfirmation } from "@/lib/email/delivery";
+import { sendPurchaseEmail } from "@/lib/email/purchase";
 
 export async function POST(request) {
   const user = await getStudentUser(); const service = createSupabaseServiceClient();
@@ -33,7 +33,7 @@ export async function POST(request) {
   if (amount === 0) {
     const { error } = await service.rpc("complete_course_purchase", { order_reference: reference, provider_reference: reference, provider_channel: "free", provider_payload: { status: "success", amount: 0, currency: course.currency, reference } });
     if (error) return Response.json({ error: "Free enrolment could not be completed." }, { status: 500 });
-    if (user.email) sendCourseConfirmation({ email: user.email, courseTitle: course.title, reference, amount: 0, currency: course.currency }).catch(() => {});
+    await sendPurchaseEmail({ service, user, order: { course_id: course.id, reference, amount_minor: 0, currency: course.currency } });
     return Response.json({ redirectUrl: `/payment/success?reference=${encodeURIComponent(reference)}` });
   }
   try {

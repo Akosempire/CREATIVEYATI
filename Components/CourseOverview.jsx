@@ -5,7 +5,7 @@ import Link from "next/link";
 import CourseCurriculum from "@/Components/CourseCurriculum";
 import CourseVideoPlayer from "@/Components/CourseVideoPlayer";
 import { AdminIcon } from "@/Components/Icons";
-import { courseStats, formatDuration } from "@/lib/course-format";
+import { courseLength, courseStats } from "@/lib/course-format";
 
 function initials(name) {
   return String(name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "—";
@@ -21,16 +21,17 @@ export default function CourseOverview({ course, price = 0, priceLabel = "", ins
   const lessons = course.sections.flatMap((section) => section.lessons || []);
   const progressIds = (access?.progress || []).filter((row) => row.completed && lessons.some((lesson) => lesson.id === row.lesson_id)).map((row) => row.lesson_id);
   const stats = courseStats(course.sections);
+  const length = courseLength(course);
   const paragraphs = String(course.description || "").split(/\n\n+/).filter(Boolean);
   const instructor = course.instructor || instructorName || "";
   const completed = progressIds.length;
   const percentage = lessons.length ? Math.round(completed / lessons.length * 100) : 0;
   const cta = enrolled
     ? { label: completed ? "Continue learning" : "Start course", href: `/learn/${course.slug}` }
-    : { label: price === 0 ? "Start learning" : "Buy course", href: `/checkout/${course.id}` };
+    : { label: price === 0 ? "Enroll for free" : `Enroll now – ${priceLabel}`, href: `/checkout/${course.id}` };
   const facts = [
     { icon: "book", label: "Level", value: course.difficulty },
-    { icon: "clock", label: "Duration", value: course.estimatedDuration },
+    { icon: "clock", label: "Duration", value: length },
     { icon: "play", label: "Lessons", value: stats.lessonCount ? `${stats.lessonCount} ${stats.lessonCount === 1 ? "lesson" : "lessons"}` : "" },
     { icon: "globe", label: "Language", value: course.language },
   ].filter((fact) => fact.value);
@@ -54,8 +55,8 @@ export default function CourseOverview({ course, price = 0, priceLabel = "", ins
         {facts.map((fact) => <li key={fact.label}><AdminIcon name={fact.icon} size={15} /><span><small>{fact.label}</small>{fact.value}</span></li>)}
       </ul>}
       <div className="course-cta-row">
-        {!enrolled && priceLabel && <strong className="course-price">{priceLabel}</strong>}
-        <CourseCta label={cta.label} href={cta.href} inert={preview} />
+        {!enrolled && priceLabel && <p className="course-price"><strong>{priceLabel}</strong>{price > 0 && <small>one-time payment</small>}</p>}
+        <CourseCta label={enrolled || price === 0 ? cta.label : "Enroll now"} href={cta.href} inert={preview} />
         {enrolled && <div className="course-progress">
           <span className="progress-track"><i style={{ width: `${percentage}%` }} /></span>
           <small>{completed} of {lessons.length} lessons complete · {percentage}%</small>
@@ -94,7 +95,7 @@ export default function CourseOverview({ course, price = 0, priceLabel = "", ins
         <div className="section-heading">
           <div>
             <h2>Course curriculum</h2>
-            <p>{stats.moduleCount} {stats.moduleCount === 1 ? "module" : "modules"} · {stats.lessonCount} {stats.lessonCount === 1 ? "lesson" : "lessons"}{stats.durationSeconds ? ` · ${formatDuration(stats.durationSeconds)} total` : ""}</p>
+            <p>{stats.moduleCount} {stats.moduleCount === 1 ? "module" : "modules"} · {stats.lessonCount} {stats.lessonCount === 1 ? "lesson" : "lessons"}{length ? ` · ${length} total` : ""}</p>
           </div>
         </div>
         {lessons.length ? <CourseCurriculum sections={course.sections} courseSlug={course.slug} enrolled={enrolled} progressIds={progressIds} inert={preview} defaultOpenId={course.sections.find((section) => section.lessons?.length)?.id} />
@@ -122,7 +123,7 @@ export default function CourseOverview({ course, price = 0, priceLabel = "", ins
       </div> : <div className="course-enroll-inner">
         <div>
           <h2>{price === 0 ? "Start this course today" : "Ready to start?"}</h2>
-          <p>{priceLabel}{!preview && ` · ${stats.lessonCount} ${stats.lessonCount === 1 ? "lesson" : "lessons"}${stats.durationSeconds ? ` · ${formatDuration(stats.durationSeconds)}` : ""}`}</p>
+          <p>{priceLabel}{!preview && ` · ${stats.lessonCount} ${stats.lessonCount === 1 ? "lesson" : "lessons"}${length ? ` · ${length}` : ""}`}</p>
         </div>
         <CourseCta label={cta.label} href={cta.href} inert={preview} />
       </div>}

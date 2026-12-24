@@ -1,106 +1,148 @@
 import Image from "next/image";
 import Link from "next/link";
 import AcademyHeader from "@/Components/AcademyHeader";
-import AcademyMarquee from "@/Components/AcademyMarquee";
+import CourseCard from "@/Components/CourseCard";
 import PublicFooter from "@/Components/PublicFooter";
-import { coursePrice, formatMoney, getPublishedCourses } from "@/lib/data/courses";
+import ShowcaseMedia from "@/Components/site/ShowcaseMedia";
+import { AdminIcon } from "@/Components/Icons";
+import { coursePrice, getPublicCourse, getPublishedCourses, getStudentCourseAccess } from "@/lib/data/courses";
 import { getSiteContent } from "@/lib/data/site";
 import { getPublicSocialLinks } from "@/lib/data/social";
-import { getStudentUser } from "@/lib/supabase/server";
-import "./academy.css";
 import { assignShowcase, clientItem, getShowcase } from "@/lib/data/showcase";
-import ShowcaseMedia from "@/Components/site/ShowcaseMedia";
+import { getStudentUser } from "@/lib/supabase/server";
+import { courseLength, courseStats, formatDuration, moduleDuration } from "@/lib/course-format";
+import { formatPrice } from "@/lib/money/format";
+import { AUDIENCE, FAQS, HERO, INSTRUCTOR, MODULE_COPY, PROOF, REASONS, REVIEWS, UPCOMING, courseIncludes } from "@/lib/content/academy";
+import "./academy.css";
+import "./sales.css";
 
 const origin = "https://aivideocreator.cv";
 export const metadata = {
-  title: { absolute: "AI Video Courses & Training | Idayat Ibrahim Academy" },
-  description: "Learn AI video creation, prompting, visual storytelling and editing with Idayat Ibrahim, an AI Video Creator and AI Tutor based in Nigeria. Explore practical online courses for creators and brands.",
+  title: { absolute: "Learn AI Video Creation | Idayat Ibrahim Academy" },
+  description: "The step-by-step recorded course that takes you from your first prompt to finished, paid-quality AI videos: realistic characters, AI video, CapCut editing and how to get clients.",
   alternates: { canonical: `${origin}/academy` },
-  openGraph: { title: "AI VIDEO CREATOR Academy | Learn with Idayat Ibrahim", description: "From your first prompt to your final film. Practical AI video creation and editing courses.", url: `${origin}/academy` },
+  openGraph: { title: "Learn AI video creation. Start earning from it.", description: "A step-by-step recorded course with Idayat Ibrahim: realistic characters, AI video, editing and how to get clients.", url: `${origin}/academy` },
 };
-const skills = ["AI image generation", "AI video generation", "Visual storytelling", "Prompting", "Video editing", "Sound design"];
-const steps = [
-  { title: "Start with a story.", body: "Find the idea, understand the brief and plan the shots that will bring your message to life.", tag: "CONCEPT & DIRECTION" },
-  { title: "Create with intention.", body: "Explore prompting, AI image generation and AI video generation to turn your vision into moving images.", tag: "PROMPT & GENERATE" },
-  { title: "Make the final cut.", body: "Shape your footage through editing, pacing and sound design. Give every frame a reason to be there.", tag: "EDIT & FINISH" },
-];
-const faqs = [
-  ["Who is the Academy for?", "Creators, video editors, business owners and visual storytellers who want to explore AI-assisted video production. Check each course for its level and requirements before enrolling."],
-  ["What will I learn?", "The Academy focuses on AI image and video generation, prompting, visual storytelling, editing, sound design and commercial video production. Each course page lists its own modules and learning outcomes."],
-  ["How do I enrol?", "Choose a course, review its curriculum and create an account. Verify your email, then complete checkout. Your enrolled courses appear in your learning dashboard."],
-  ["Can I learn at my own pace?", "Recorded lessons let you work through the course in your own time. Review the course details for its access terms, included materials and software requirements."],
-  ["Will I receive a certificate?", "Complete the required lessons to receive your course completion certificate. You can download it from your dashboard and share its public verification link."],
-  ["Which tools do I need, and are they included?", "Tool requirements depend on the course. Check its requirements before purchasing; third-party software may require a separate subscription. Contact us if you need help choosing."],
-];
-function Arrow() { return <span aria-hidden="true">↗</span>; }
+
+function Enroll({ cta, small = "" }) {
+  return <div className="as-enroll"><Link className="avc-button" href={cta.href}>{cta.label}</Link>{small && <small>{small}</small>}</div>;
+}
 
 export default async function AcademyPage() {
   const [site, socialLinks, courses, user, showcase] = await Promise.all([getSiteContent(), getPublicSocialLinks(), getPublishedCourses(), getStudentUser(), getShowcase()]);
-  // the hero stage shows real published films instead of stock stills
+  const listed = courses.find((item) => item.featured) || courses[0];
+  const course = listed ? (await getPublicCourse(listed.slug)) || listed : null;
+  const access = course && user ? await getStudentCourseAccess(course.id) : null;
+  const enrolled = Boolean(access?.enrolled);
   const stage = assignShowcase(showcase, ["hero", "products", "social"]);
+
+  const price = course ? coursePrice(course) : 0;
+  const priceLabel = !course ? "" : price === 0 ? "Free" : formatPrice(price, course.currency);
+  const cta = !course ? { label: "Ask about training", href: "/#contact" }
+    : enrolled ? { label: "Continue learning", href: `/learn/${course.slug}` }
+    : { label: price === 0 ? "Enroll for free" : `Enroll now – ${priceLabel}`, href: `/checkout/${course.id}` };
+  const modules = (course?.sections || []).filter((section) => section.lessons.length);
+  const stats = courseStats(modules);
+  const includes = courseIncludes(course, stats, courseLength(course));
+  const others = courses.filter((item) => item.id !== course?.id);
+  const booking = site.bookingUrl || "/#contact";
+
   const structuredData = { "@context": "https://schema.org", "@graph": [
-    { "@type": "Person", "@id": `${origin}/#idayat-ibrahim`, name: "Idayat Ibrahim", url: `${origin}/about`, jobTitle: "AI Video Creator, AI Video Editor and AI Tutor", description: "AI Video Creator, Video Editor, Visual Storyteller and AI Tutor based in Nigeria, working with brands and creators worldwide.", homeLocation: { "@type": "Country", name: "Nigeria" }, knowsAbout: skills },
+    { "@type": "Person", "@id": `${origin}/#idayat-ibrahim`, name: "Idayat Ibrahim", url: `${origin}/about`, jobTitle: "AI Video Creator, AI Video Editor and AI Tutor", homeLocation: { "@type": "Country", name: "Nigeria" } },
     { "@type": "EducationalOrganization", "@id": `${origin}/academy#organization`, name: "AI VIDEO CREATOR Academy", alternateName: "Idayat Ibrahim Academy", url: `${origin}/academy`, founder: { "@id": `${origin}/#idayat-ibrahim` } },
-    ...courses.map(course => ({ "@type": "Course", "@id": `${origin}/courses/${course.slug}#course`, name: course.title, description: course.shortDescription || undefined, url: `${origin}/courses/${course.slug}`, provider: { "@id": `${origin}/academy#organization` } })),
+    ...courses.map((item) => ({ "@type": "Course", "@id": `${origin}/courses/${item.slug}#course`, name: item.title, description: item.shortDescription || undefined, url: `${origin}/courses/${item.slug}`, provider: { "@id": `${origin}/academy#organization` }, offers: { "@type": "Offer", price: coursePrice(item) / 100, priceCurrency: item.currency, category: coursePrice(item) ? "Paid" : "Free", url: `${origin}/checkout/${item.id}` } })),
   ] };
-  return <main className="public-page academy-scope academy-redesign">
+
+  return <main className="public-page academy-scope academy-redesign as-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-    <div className="avc-top">
-      <AcademyHeader site={site} current="/academy" signedIn={Boolean(user)} />
-      <section className="avc-hero" aria-labelledby="academy-heading">
-        <p className="avc-kicker"><span /> THE NEXT CHAPTER OF YOUR CREATIVITY</p>
-        <h1 id="academy-heading">Big ideas.<br />Extraordinary <em>possibilities.</em></h1>
-        <p className="avc-intro">Learn to turn your imagination into AI-powered films, product ads and stories worth watching. Create with purpose. Learn with Idayat Ibrahim.</p>
-        <div className="avc-actions"><Link className="avc-button" href="#courses">Explore the courses <Arrow /></Link><Link className="avc-text-link" href="#how-it-works">See how you’ll learn <span aria-hidden="true">↓</span></Link></div>
-        <div className="avc-hero-stage">
-          <div className="avc-scene avc-scene-left"><ShowcaseMedia item={clientItem(stage.products)} fallbackSrc="/img4.png" fallbackAlt="A close-up product composition of a metallic control dial" showPlay={false} showCredit={false} /><span>THE DETAIL</span></div>
-          <div className="avc-scene avc-scene-main"><ShowcaseMedia item={clientItem(stage.hero)} fallbackSrc="/img8.png" fallbackAlt="A cinematic fashion composition against a deep red background" priority showCredit={false} /><div className="avc-frame-label"><span><i /> YOUR VISION, IN MOTION</span><span>01 / 03</span></div><span className="avc-scene-caption">From a spark.<br />To a story.</span></div>
-          <div className="avc-scene avc-scene-right"><ShowcaseMedia item={clientItem(stage.social)} fallbackSrc="/img1.png" fallbackAlt="An editorial portrait exploring light, texture and styling" showPlay={false} showCredit={false} /><span>THE PERSPECTIVE</span></div>
-          <div className="avc-hero-note"><span className="avc-note-star" aria-hidden="true">✳</span><strong>Human imagination.<br />AI possibilities.</strong><p>The tools are new.<br />The story is yours.</p></div>
-          <p className="avc-stage-foot">A space to explore what you can create.</p>
-        </div>
-      </section>
-    </div>
-    <AcademyMarquee />
-    <section className="avc-section avc-about" id="instructor">
-      <div className="avc-about-image"><Image src="/idayat-ibrahim.jpg" alt="Idayat Ibrahim, AI video creator and Academy instructor" fill sizes="(max-width: 700px) 100vw, 380px" style={{ objectPosition: "50% 20%" }} /><span>IDEAS DESERVE TO BE SEEN.</span></div>
-      <div className="avc-about-copy"><p className="avc-label">MEET YOUR INSTRUCTOR</p><h2>A creator’s eye.<br />A teacher’s heart.</h2><p>Idayat Ibrahim is an AI Video Creator, AI Video Editor, Visual Storyteller and AI Tutor based in Nigeria.</p><p>She creates AI-powered commercials, product videos, UGC-style content and branded films for businesses and creators in Nigeria and worldwide. Here, she shares the thinking behind the work — from the first prompt to the final edit.</p><Link className="avc-button" href="/about">More about Idayat <Arrow /></Link></div>
-      <aside className="avc-about-note"><span aria-hidden="true">↗</span><h3>Make more than<br />a good-looking video.</h3><p>Build the skills to tell a clear story, shape an idea and create with intention.</p><div>NIGERIA BASED<br />OPEN TO THE WORLD</div></aside>
+    <AcademyHeader site={site} signedIn={Boolean(user)} cta={course ? { label: enrolled ? "Continue" : "Enroll", href: cta.href } : null} />
+
+    <section className="as-hero" aria-labelledby="academy-heading">
+      <h1 id="academy-heading">{HERO.title}</h1>
+      <p className="as-lede">{HERO.body}</p>
+      <Enroll cta={cta} />
+      <ul className="as-perks">{HERO.perks.map((perk) => <li key={perk}>{perk}</li>)}</ul>
+      <p className="as-trust">{HERO.trust}</p>
     </section>
-    <section className="avc-learning" id="how-it-works"><div className="avc-section"><div className="avc-section-head"><div><p className="avc-label">FROM CURIOUS TO CREATING</p><h2>Your ideas.<br />A whole new skill set.</h2></div><p>Learn the creative process behind AI video production. Bring your curiosity; build your confidence one step at a time.</p></div><div className="avc-step-grid">{steps.map((step,index) => <article key={step.title}><div className="avc-step-number">0{index+1}<Arrow /></div><p className="avc-label">{step.tag}</p><h3>{step.title}</h3><p>{step.body}</p></article>)}</div><div className="avc-skill-tags">{skills.map(skill => <span key={skill}>{skill}</span>)}</div></div></section>
-    <section className="avc-section avc-courses" id="courses">
-      <div className="avc-section-head">
-        <div><p className="avc-label">FIND YOUR NEXT CHAPTER</p><h2>Small steps.<br />Real creative progress.</h2></div>
-        <Link className="avc-text-link" href="/courses">View all courses <Arrow /></Link>
+
+    <section className="as-proof" aria-label="At a glance"><ul>
+      {[...PROOF, [stats.lessonCount || "Recorded", stats.lessonCount ? "step-by-step lessons" : "step-by-step lessons, at your own pace"]].map(([big, small]) => <li key={small}><strong>{big}</strong><span>{small}</span></li>)}
+    </ul></section>
+
+    <section className="as-showcase" aria-label="Projects by Idayat Ibrahim">
+      <div className="avc-hero-stage">
+        <div className="avc-scene avc-scene-left"><ShowcaseMedia item={clientItem(stage.products)} fallbackSrc="/img4.png" fallbackAlt="A close-up product composition of a metallic control dial" showPlay={false} showCredit={false} /></div>
+        <div className="avc-scene avc-scene-main"><ShowcaseMedia item={clientItem(stage.hero)} fallbackSrc="/img8.png" fallbackAlt="A cinematic fashion composition against a deep red background" priority showCredit={false} /></div>
+        <div className="avc-scene avc-scene-right"><ShowcaseMedia item={clientItem(stage.social)} fallbackSrc="/img1.png" fallbackAlt="An editorial portrait exploring light, texture and styling" showPlay={false} showCredit={false} /></div>
       </div>
-      {courses.length ? <div className="avc-course-grid">{courses.map(course => (
-        <article className="avc-course-card" key={course.id}>
-          <Link href={`/courses/${course.slug}`} className="avc-course-image">
-            {course.coverImageUrl
-              ? <Image src={course.coverImageUrl} alt={course.title} fill unoptimized sizes="(max-width: 700px) 100vw, 400px" style={{ objectPosition: `${course.coverFocalX}% ${course.coverFocalY}%` }} />
-              : <span className="avc-course-art" aria-hidden="true">PLAY.<br />CREATE.<br />REPEAT.</span>}
-            <span className="avc-course-level">{course.difficulty}</span>
-          </Link>
-          <div className="avc-course-body">
-            <p className="avc-label">{course.category || "AI VIDEO CREATION"}</p>
-            <h3><Link href={`/courses/${course.slug}`}>{course.title}</Link></h3>
-            <p>{course.shortDescription}</p>
-            <div>
-              <strong>{course.isFree ? "Free" : formatMoney(coursePrice(course), course.currency)}</strong>
-              <Link href={`/courses/${course.slug}`} aria-label={`Buy ${course.title}`}>
-                {course.isFree ? "Start learning" : "Buy course"} <Arrow />
-              </Link>
-            </div>
-          </div>
-        </article>
-      ))}</div> : <div className="avc-course-empty">
-        <span aria-hidden="true">✳</span>
-        <div><h3>Your next creative chapter is coming.</h3><p>No courses are available to browse right now. Get in touch about AI video training and we’ll help you find your next step.</p></div>
-        <Link className="avc-button" href="/#contact">Ask about training <Arrow /></Link>
-      </div>}
     </section>
-    <section className="avc-section avc-faq" id="questions"><div><p className="avc-label">A LITTLE CLARITY</p><h2>Curious?<br />You’re in the right place.</h2><p>Have something else in mind?</p><Link className="avc-text-link" href="/#contact">Let’s talk <Arrow /></Link></div><div>{faqs.map(([question,answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
-    <section className="avc-final"><p className="avc-label">YOUR NEXT GREAT IDEA STARTS HERE</p><h2>Imagine it.<br /><em>Learn to create it.</em></h2><Link className="avc-button" href="#courses">Find your course <Arrow /></Link><span className="avc-final-mark" aria-hidden="true">✳</span></section>
+
+    <section className="avc-section">
+      <h2>Everything you need to start, in one place.</h2>
+      <ul className="as-reasons">{REASONS.map(([title, body]) => <li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ul>
+      <Enroll cta={cta} />
+    </section>
+
+    {modules.length > 0 && <section className="avc-learning" id="curriculum"><div className="avc-section">
+      <h2>What’s inside</h2>
+      <ol className="as-modules">{modules.map((module, index) => {
+        const length = formatDuration(moduleDuration(module.lessons));
+        const copy = MODULE_COPY.find((item) => item.match.test(module.title))?.body || module.description;
+        return <li key={module.id}>
+          <p className="avc-label">Module {index + 1} · {module.lessons.length} {module.lessons.length === 1 ? "lesson" : "lessons"}{length ? ` · ${length}` : ""}</p>
+          <h3>{module.title}</h3>
+          {copy && <p>{copy}</p>}
+          <ul>{module.lessons.map((lesson) => <li key={lesson.id}>{lesson.title}</li>)}</ul>
+        </li>;
+      })}</ol>
+      <Enroll cta={cta} />
+    </div></section>}
+
+    <section className="avc-section as-split">
+      <div><h2>What you get</h2>
+        <ul className="as-checks">{includes.list.map((item) => <li key={item}><AdminIcon name="check" size={16} /><span>{item}</span></li>)}</ul>
+        <Enroll cta={cta} />
+      </div>
+      <div><h2>Who it’s for</h2>
+        <ul className="as-audience">{AUDIENCE.map((item) => <li key={item}>{item}</li>)}</ul>
+      </div>
+    </section>
+
+    <section className="avc-section as-instructor" id="instructor">
+      <div className="avc-about-image"><Image src="/idayat-ibrahim.jpg" alt="Idayat Ibrahim, AI video creator and Academy instructor" fill sizes="(max-width: 700px) 100vw, 420px" style={{ objectPosition: "50% 20%" }} /></div>
+      <div><p className="avc-label">Meet your instructor</p><h2>Learn from someone who does this every day.</h2>
+        {INSTRUCTOR.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        <Enroll cta={cta} />
+      </div>
+    </section>
+
+    {REVIEWS.length > 0 && <section className="avc-section">
+      <h2>What students say</h2>
+      <ul className="as-reasons">{REVIEWS.map((review) => <li key={review.name}><p>{review.quote}</p><h3>{review.name}</h3>{review.handle && <p>{review.handle}</p>}</li>)}</ul>
+    </section>}
+
+    {course && <section className="avc-section" id="courses">
+      <div className="as-price">
+        <div><h2>{course.title}</h2><ul>{includes.short.map((item) => <li key={item}>{item}</li>)}</ul></div>
+        <div className="as-price-pay"><p><strong>{priceLabel}</strong>{price > 0 && <span>one-time payment</span>}</p>
+          <Link className="avc-button" href={cta.href}>{enrolled ? cta.label : "Enroll now"}</Link>
+        </div>
+      </div>
+    </section>}
+
+    <section className="avc-section avc-faq" id="questions"><div><h2>Questions, answered.</h2><p>Have something else in mind?</p><Link className="avc-text-link" href="/#contact">Send a message</Link></div><div>{FAQS.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
+
+    <section className="avc-final as-final">
+      <h2>Your first AI video is one lesson away.</h2>
+      <Enroll cta={cta} />
+      <p>Need a video for your brand instead? <a href={booking} {...(booking.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>Book a call.</a></p>
+    </section>
+
+    <section className="avc-section as-more">
+      {others.length > 0 && <><h2>More courses</h2><div className="course-grid">{others.map((item) => <CourseCard key={item.id} course={item} />)}</div></>}
+      <h2>Coming soon</h2>
+      <ul className="as-upcoming">{UPCOMING.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.body}</p>{item.href && <Link className="avc-text-link" href={item.href}>Find out more</Link>}</li>)}</ul>
+    </section>
     <PublicFooter site={site} socialLinks={socialLinks} />
   </main>;
 }

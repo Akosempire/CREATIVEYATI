@@ -29,7 +29,13 @@ Three pages share one layout: a fixed intro panel on the left and an image-led s
 
 Academy selling path: `lib/content/academy.js` owns the academy page words (reviews stay hidden until `REVIEWS` has real ones); price, lesson counts and lengths always come from the published course. Every Enroll button goes to `/checkout/<course id>`, where a signed-out buyer's account is opened by `app/api/checkout/account` (paid courses only) and the email is confirmed after payment through `/auth/confirm-email`.
 
-`/academy` has its own look, all in `app/academy/academy.css` under `.ac`: deep green room, Young Serif headings, brass only on the certificate and handwritten notes (Caveat). `Components/academy/NameCertificate.jsx` puts the visitor's name on a sample certificate and carries it into checkout. `STUDENT_FACES` takes photos only of students who agreed.
+The academy is a dark screening room: black, one amber accent `#ffa200`, Schibsted Grotesk, Martian Mono labels, Bodoni for the monogram and course name.
+
+- `/academy`: `app/academy/academy.module.css`, with 1rem = 1px of a 1440 design (set on `html:has(.page)`, that page only). Words for it are in `lib/content/academy-screen.js`; facts, reasons and answers in `lib/content/academy.js`. `Components/screen/ScreenMotion.jsx` runs all GSAP + Lenis movement through `data-m` attributes.
+- Courses, checkout, sign-in, payment and certificate pages: `<PublicHeader screen />`, which brings `Components/screen/screen-theme.css`.
+- `Components/site/SiteLoader.jsx` is the count-to-100 screen on every page except admin. Animations that open a page should start through `whenRevealed()` in `lib/motion/loader.js`.
+- Never put `font-stretch` in percent beside a `font` shorthand: the build merges them into an invalid rule. Use `font-variation-settings: "wdth" …`.
+- Quotes and figures must be real: client quotes are labelled as clients, `REVIEWS` is for students.
 
 Brand elsewhere: white, ink `#080808`, hairlines `#e8e8e8`, brand green `#174c38` as the one accent (buttons, avatar, progress, credits). Never pair green with black text. Fonts: Geist (everything), Inter 600 (buttons), Kantumruy Pro (badge/labels).
 

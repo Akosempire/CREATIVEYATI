@@ -16,7 +16,7 @@ export default async function CoursePage({ params }) {
   const price = coursePrice(course);
   const access = await getStudentCourseAccess(course.id);
   const priceLabel = price === 0 ? "Free" : formatPrice(price, course.currency);
-  return <main className="public-page"><PublicHeader site={site} cta={access?.enrolled ? { label: "Continue", href: `/learn/${course.slug}` } : { label: "Enroll", href: `/checkout/${course.id}` }} />
+  return <main className="public-page"><PublicHeader screen site={site} cta={access?.enrolled ? { label: "Continue", href: `/learn/${course.slug}` } : { label: "Enroll", href: `/checkout/${course.id}` }} />
     <CourseOverview course={course} price={price} priceLabel={priceLabel} instructorName={site.creatorName} access={access} />
   <PublicFooter site={site} socialLinks={socialLinks} /></main>;
 }

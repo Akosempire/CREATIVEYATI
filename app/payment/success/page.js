@@ -52,7 +52,7 @@ export default async function PaymentSuccessPage({ searchParams }) {
   else if (failed) { heading = "Payment was not completed."; body = verifyError || "Bachs did not confirm this payment, so your course access has not changed. You can safely try again."; }
 
   return <main className="public-page">
-    <PublicHeader site={site} />
+    <PublicHeader screen site={site} />
     <section className="payment-result public-note">
       <p className="eyebrow">PAYMENT STATUS</p>
       <h1 className="page-title">{heading}</h1>

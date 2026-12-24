@@ -16,7 +16,7 @@ export default async function VerifyPage({ searchParams }) {
   const certificate = serial ? await getCertificateBySerial(serial) : null;
 
   return <main className="public-page">
-    <PublicHeader site={site} current="/verify" />
+    <PublicHeader screen site={site} current="/verify" />
     <article className="about-note public-note">
       <p className="eyebrow no-print">ACADEMY</p>
       <h1 className="page-title no-print">Verify a certificate.</h1>

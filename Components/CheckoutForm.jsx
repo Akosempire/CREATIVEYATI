@@ -5,7 +5,7 @@ import Link from "next/link";
 import ToastFeedback from "./AdminToast";
 import { useEffect, useRef, useState } from "react";
 import PaymentButton from "./PaymentButton";
-import { STUDENT_NAME_KEY } from "./academy/NameCertificate";
+import { STUDENT_NAME_KEY } from "./screen/NameCertificate";
 import { formatMoney } from "@/lib/money/format";
 
 // A coupon only affects the total once the server confirms it, and the pay

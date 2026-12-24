@@ -1,0 +1,43 @@
+/* sizes use --r so the bar matches the academy page (1rem = 1 design px there)
+   and stays plain px on every other page */
+.bar, .menu { --r: 1px; color: #fff; font-family: "Schibsted", system-ui, sans-serif; }
+:global(html):has(main[data-screen="full"]) :is(.bar, .menu) { --r: 1rem; }
+.bar { position: fixed; z-index: 60; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(22 * var(--r)) calc(24 * var(--r)); background: linear-gradient(#000000e0, #00000080 60%, transparent); pointer-events: none; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.bar > * { pointer-events: auto; }
+.bar > div { display: flex; gap: calc(8 * var(--r)); }
+.bar[data-away] { transform: translateY(-110%); }
+:global(html:not([data-loader="done"]):not([data-no-loader])) .bar { transform: translateY(-110%); }
+.mark { color: #fff; font: 600 calc(38 * var(--r))/1 "Bodoni", "Bodoni 72", serif; letter-spacing: -.08em; text-decoration: none; }
+.pill { display: inline-flex; align-items: center; gap: calc(9 * var(--r)); height: calc(36 * var(--r)); padding: 0 calc(16 * var(--r)); border: 1px solid #ffffff80; border-radius: 99px; background: #000000a6; color: #fff; font: 500 calc(12 * var(--r))/1 "Martian", monospace; font-variation-settings: "wdth" 112.5; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .25s, color .25s, border-color .25s; }
+.pill i { font-style: normal; font-family: system-ui, sans-serif; }
+.pill:hover { background: #fff; border-color: #fff; color: #000; }
+.pill.white { background: #fff; border-color: #fff; color: #000; }
+.pill.white:hover { background: #000; color: #fff; }
+.pill.amber { align-self: start; background: #ffa200; border-color: #ffa200; color: #000; }
+.pill.amber:hover { background: #fff; border-color: #fff; }
+.bar :is(a, button):focus-visible, .menu :is(a, button):focus-visible { outline: 2px solid #ffa200; outline-offset: 3px; }
+
+.menu { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; overflow-y: auto; padding: calc(22 * var(--r)) calc(24 * var(--r)); background: #000; animation: open .5s cubic-bezier(.76, 0, .24, 1); }
+@keyframes open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.menuBar { display: flex; justify-content: space-between; align-items: center; }
+.menuBody { display: grid; grid-template-columns: 1fr 2fr; gap: calc(24 * var(--r)); margin: calc(70 * var(--r)) 0; }
+.menuBody nav { display: flex; flex-direction: column; }
+.menuBody h2 { margin: 0 0 calc(20 * var(--r)); color: #ffa200; font: 500 calc(14 * var(--r))/1.2 "Martian", monospace; font-variation-settings: "wdth" 112.5; letter-spacing: 0; text-transform: uppercase; }
+.menuBody ul { margin: 0 0 calc(44 * var(--r)); padding: 0; list-style: none; }
+.small a { display: inline-flex; align-items: center; gap: calc(9 * var(--r)); min-height: calc(32 * var(--r)); color: #ffffffb3; font-size: calc(17 * var(--r)); text-decoration: none; }
+.small a:is(:hover, [aria-current]) { color: #fff; }
+.small a[aria-current]::before { content: ""; width: calc(7 * var(--r)); height: calc(7 * var(--r)); border-radius: 50%; background: #ffa200; }
+.large a { display: inline-block; padding: calc(5 * var(--r)) 0; color: #fff; font-size: calc(36 * var(--r)); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; text-decoration: none; transition: color .2s; }
+.large a:hover { color: #ffa200; }
+.menuFoot { display: flex; justify-content: space-between; gap: calc(24 * var(--r)); margin: auto 0 0; padding-top: calc(18 * var(--r)); border-top: 1px solid #ffffff33; color: #ffffffa6; font-size: calc(14 * var(--r)); }
+.menuFoot span:last-child { font-family: "Martian", monospace; font-size: calc(11 * var(--r)); text-transform: uppercase; }
+@media (max-width: 700px) {
+  .bar, .menu { padding: calc(14 * var(--r)) calc(16 * var(--r)); }
+  .pill { height: calc(42 * var(--r)); }
+  .menuBody { grid-template-columns: 1fr; margin: calc(36 * var(--r)) 0; }
+  .menuBody nav:last-child { order: -1; margin-bottom: calc(24 * var(--r)); }
+  .large a { font-size: calc(31 * var(--r)); }
+  .menuFoot { flex-direction: column; gap: calc(6 * var(--r)); }
+}
+@media (prefers-reduced-motion: reduce) { .bar, .menu { transition: none; animation: none; } }
+@media print { .bar { display: none; } }

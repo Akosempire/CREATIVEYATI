@@ -19,7 +19,7 @@ export default async function CheckoutPage({params}) {
  const {data:enrolment}=service?await service.from("enrolments").select("id").eq("student_id",user.id).eq("course_id",course.id).eq("active",true).maybeSingle():{data:null};
  if(enrolment)redirect("/learn/"+course.slug);
  const modules=course.sections||[],stats=courseStats(modules);
- return <main className="public-page reference-checkout"><PublicHeader site={site} signedIn={Boolean(user)}/>
+ return <main className="public-page reference-checkout"><PublicHeader screen site={site} signedIn={Boolean(user)}/>
   <CheckoutForm courseId={course.id} email={user?.email||""} guest={!user} verified={!user||Boolean(user.email_confirmed_at)} includes={courseIncludes(course,stats,courseLength(course)).short}
     currency={course.currency} amountMinor={price} isFree={price===0}
     course={{title:course.title,slug:course.slug,coverImageUrl:course.coverImageUrl,coverFocalX:course.coverFocalX,coverFocalY:course.coverFocalY,priceMinor:course.priceMinor,moduleCount:stats.moduleCount,lessonCount:stats.lessonCount}}/>

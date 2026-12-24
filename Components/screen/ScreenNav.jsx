@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import PressButton from "./PressButton";
 import { MENU } from "@/Components/site/TopBar";
 import { SCREEN } from "@/lib/content/academy-screen";
 import css from "./nav.module.css";
@@ -53,20 +54,20 @@ export default function ScreenNav({ cta = null, signedIn = false, links = [], so
     <header className={css.bar} data-away={(away && !open) || undefined}>
       <Link href="/academy" className={css.mark} ><img src="/idayat-ibrahim.jpg" alt="" width={34} height={34} />{SCREEN.brand}</Link>
       <div>
-        <button type="button" ref={button} className={css.pill} aria-expanded={open} onClick={() => setOpen(true)}>Menu</button>
-        {cta && <Link href={cta.href} className={css.pill}>{cta.label} <i aria-hidden="true">→</i></Link>}
+        <PressButton ref={button} tone="dark" size="small" aria-expanded={open} onClick={() => setOpen(true)}>Menu</PressButton>
+        {cta && <PressButton href={cta.href} size="small">{cta.label}</PressButton>}
       </div>
     </header>
     {open && createPortal(<div className={css.menu} ref={panel} role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent>
-      <div className={css.menuBar}><span className={css.mark} aria-hidden="true"><img src="/idayat-ibrahim.jpg" alt="" width={34} height={34} />{SCREEN.brand}</span><button type="button" className={`${css.pill} ${css.white}`} onClick={close}>Close</button></div>
+      <div className={css.menuBar}><span className={css.mark} aria-hidden="true"><img src="/idayat-ibrahim.jpg" alt="" width={34} height={34} />{SCREEN.brand}</span><PressButton tone="white" size="small" onClick={close}>Close</PressButton></div>
       <div className={css.menuBody}>
         <nav aria-label="Pages"><h2>Pages</h2>
           <ul className={css.small}>{pages.map(([href, label]) => <li key={href}><Link href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>{label}</Link></li>)}</ul>
-          {socials.length > 0 && <><h2>Socials</h2><ul className={css.small}>{socials.map((item) => <li key={item.url}><a href={item.url} target="_blank" rel="noreferrer">{item.label} [ ↗ ]</a></li>)}</ul></>}
+          {socials.length > 0 && <><h2>Socials</h2><ul className={css.small}>{socials.map((item) => <li key={item.url}><a href={item.url} target="_blank" rel="noreferrer">{item.label}</a></li>)}</ul></>}
         </nav>
         <nav aria-label="Course"><h2>Course</h2>
           <ul className={css.large}>{course.map(([href, label]) => <li key={label}><Link href={href} onClick={close}>{label}</Link></li>)}</ul>
-          <Link href={signedIn ? "/learn" : "/login"} onClick={close} className={`${css.pill} ${css.brand}`}>{signedIn ? "My learning" : "Log in"}</Link>
+          <PressButton href={signedIn ? "/learn" : "/login"} onClick={close} className={css.login}>{signedIn ? "My learning" : "Log in"}</PressButton>
         </nav>
       </div>
       <p className={css.menuFoot}><span>© {new Date().getFullYear()} {SCREEN.brand}</span><span>{SCREEN.tagline}</span></p>

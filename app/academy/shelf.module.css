@@ -1,0 +1,88 @@
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- the bookcase ----
+   walnut frame, a lit back wall and one deep shelf. every book is a real box:
+   the face you see, a side that runs back from its right edge, and a top. */
+.unit { --wood: #4a3222; --wood-dark: #2a1a10; width: 1240rem; max-width: 100%; margin: 60rem auto 0; }
+.case { position: relative; display: flex; perspective: 1500rem; perspective-origin: 50% 12%; border: solid var(--wood); border-width: 20rem 20rem 26rem; border-radius: 10rem; background: radial-gradient(90% 90% at 50% -8%, #41574c, #17211c 58%, #0a0f0d); box-shadow: inset 0 26rem 40rem -12rem #000000b8, inset 22rem 0 34rem -18rem #000000a6, inset -22rem 0 34rem -18rem #000000a6, 0 0 0 1px #6b4b35, 0 50rem 80rem -40rem #000; }
+/* grain on the frame, and the light catching the shelf's front edge */
+.case::before { content: ""; position: absolute; inset: auto -20rem -26rem; height: 26rem; border-radius: 0 0 10rem 10rem; background: linear-gradient(#8a6244, #5d402b 18%, #3b2719), repeating-linear-gradient(91deg, transparent 0 7rem, #00000024 7rem 8rem); }
+.row { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 5rem; padding: 74rem 26rem 13rem; transform-style: preserve-3d; }
+.row:first-child { flex: 1 1 auto; } .row:last-child { padding-right: 44rem; }
+/* the shelf's top surface, seen from slightly above */
+.row::after { content: ""; position: absolute; z-index: -1; inset: auto 0 -16rem; height: 52rem; background: linear-gradient(#23160d, #5a3e2b 70%); transform: translateZ(-90rem) scale(1.09); transform-origin: 50% 100%; }
+
+.cover, .book { position: relative; flex: 0 0 auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transform-style: preserve-3d; }
+.cover:focus-visible, .book:focus-visible { outline: 3px solid #6fcba5; outline-offset: 5rem; }
+.cover { width: 576rem; aspect-ratio: 16 / 9; }
+.front { position: absolute; inset: 0; overflow: hidden; border-radius: 3rem 5rem 5rem 3rem; background: #123f2e; box-shadow: 0 24rem 34rem -14rem #000; }
+.front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.front strong { display: grid; place-items: center; height: 100%; padding: 30rem; font-size: 50rem; font-weight: 600; letter-spacing: -.05em; line-height: 1; }
+/* hinge crease and a soft sheen, so the picture reads as a printed board */
+.front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff33, #00000052 1.4%, #ffffff24 2.6%, transparent 5%), linear-gradient(115deg, #ffffff1f, transparent 34%); }
+.pages { position: absolute; top: 5rem; bottom: 5rem; left: 100%; width: 46rem; background: repeating-linear-gradient(90deg, #f4efe4 0 1.5rem, #cfc7b6 1.5rem 2.5rem); transform: rotateY(90deg); transform-origin: 0 50%; }
+.back { position: absolute; inset: 0; border-radius: 3rem; background: #0c2f22; transform: translateZ(-46rem); }
+
+.book { --cloth: #174c38; --ink: #fff; width: 64rem; height: 316rem; }
+.book[data-look="1"] { --cloth: #dfe8e2; --ink: #174c38; width: 54rem; height: 292rem; }
+.book[data-look="2"] { --cloth: #6b3f2a; --ink: #fdf3ea; width: 60rem; height: 334rem; }
+.book[data-look="3"] { --cloth: #0d2a1f; --ink: #8fdcbb; width: 72rem; height: 304rem; }
+.book[data-soon] { --cloth: #2c3330; --ink: #dbe3df; width: 50rem; height: 280rem; }
+.spine { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18rem 0; border-radius: 4rem; background: linear-gradient(90deg, #00000073, transparent 20%, #ffffff26 44%, transparent 68%, #00000080), repeating-linear-gradient(0deg, #ffffff0d 0 1rem, transparent 1rem 3rem), var(--cloth); color: var(--ink); }
+.spine b { font-size: 21rem; font-weight: 600; letter-spacing: -.02em; line-height: 1; white-space: nowrap; writing-mode: vertical-rl; }
+.spine i { width: 64%; height: 30rem; border-top: 2px solid; padding-top: 6rem; font-size: 16rem; font-weight: 600; font-style: normal; line-height: 1; text-align: center; }
+.spine i::before { content: attr(data-n); }
+.spine i:last-child { height: 2rem; border-top: 0; border-bottom: 2px solid; }
+.side { position: absolute; inset-block: 0; left: 100%; width: 190rem; background: linear-gradient(90deg, #0000004d, #000000a6), var(--cloth); transform: rotateY(90deg); transform-origin: 0 50%; }
+.top { position: absolute; bottom: 100%; left: 0; width: 100%; height: 190rem; background: repeating-linear-gradient(90deg, #efe9dc 0 2rem, #c9c0ae 2rem 3rem); transform: rotateX(90deg); transform-origin: 50% 100%; }
+
+.label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 30rem 60rem; align-items: end; min-height: 178rem; padding: 34rem 4rem 0; }
+.label h3 { font-size: 30rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+.label h3 + p { max-width: 560rem; margin-top: 10rem; color: #ffffffc2; }
+.label h3 { margin: 6rem 0 0; } .label > div:first-child p:first-child { color: #6fcba5; font: 500 16rem/1.4 "Kantumruy Brand", sans-serif; }
+.buy { display: flex; align-items: center; gap: 30rem; }
+.buy > p { font-size: 40rem; font-weight: 600; letter-spacing: -.05em; line-height: 1; }
+.buy > div { display: flex; gap: 12rem; }
+.unit .buy > p { color: #fff; font-family: inherit; }
+
+/* ---- the offer ---- */
+.slab { --px: 50%; --py: 0px; position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); width: 1180rem; max-width: 100%; margin: 56rem auto 0; border-radius: 30rem; background: radial-gradient(520rem circle at var(--px) var(--py), #1b3a2e, transparent 70%), #0b1310; text-align: left; box-shadow: 0 60rem 110rem -60rem #174c38; }
+/* a border that lights up under the pointer */
+.slab::before { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; background: radial-gradient(420rem circle at var(--px) var(--py), #9ff0cd, #ffffff2b 65%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.offer { position: relative; display: flex; flex-direction: column; margin: 12rem; padding: 40rem; border-radius: 20rem; background: radial-gradient(120% 90% at 0% 0%, #2a7457, #174c38 46%, #0f3426); box-shadow: inset 0 1px 0 #ffffff4d; }
+.offer h3 { font-size: 25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+.figure { display: flex; margin-top: auto !important; padding-top: 76rem !important; font-size: 88rem; font-weight: 600; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
+.figure span { display: block; overflow: hidden; padding: .04em .012em .1em; }
+.figure i { display: block; font-style: normal; }
+.note { margin: 2rem 0 34rem !important; color: #ffffffd9; font-size: 17rem; }
+.after { margin-top: 18rem !important; color: #ffffffd9; font-size: 15rem; text-align: center; }
+.slab ul { align-self: center; padding: 26rem 28rem 26rem 16rem; }
+.slab li { position: relative; display: grid; grid-template-columns: 26rem 1fr; gap: 14rem; padding: 15rem 18rem; font-size: 18rem; line-height: 1.42; }
+.slab li > :not(.line) { position: relative; }
+.slab svg { width: 25rem; height: 25rem; color: #6fcba5; }
+.line { position: absolute; inset: 0; border-radius: 13rem; background: #ffffff14; box-shadow: inset 0 1px 0 #ffffff1f; }
+
+@media (max-width: 1099px) {
+  .case { flex-direction: column; }
+  .row { padding: 46rem 20rem 13rem; } .row:last-child { padding: 60rem 20rem 13rem; }
+  /* first shelf gets its own board */
+  .row:first-child { margin-bottom: 22rem; } .row:first-child::before { content: ""; position: absolute; inset: 100% 0 auto; height: 22rem; background: linear-gradient(#8a6244, #5d402b 20%, #3b2719); box-shadow: 0 16rem 22rem -6rem #000000a6; transform: translateZ(-22rem) scale(1.02); }
+  .label, .slab { grid-template-columns: minmax(0, 1fr); }
+  .label { gap: 26rem; } .buy { flex-wrap: wrap; justify-content: space-between; }
+  .slab ul { padding: 14rem 18rem 26rem; }
+  .figure { padding-top: 50rem !important; }
+}
+@media (min-width: 900px) and (max-width: 1099px) { .slab { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); } }
+@media (max-width: 600px) {
+  .unit, .slab { margin-top: 40rem; }
+  .case { border-width: 12rem 10rem 20rem; perspective: 900rem; } .case::before { inset: auto -10rem -20rem; height: 20rem; }
+  .row { gap: 3rem; padding: 32rem 8rem 10rem; } .row:last-child { padding: 44rem 6rem 10rem; } .row:first-child { margin-bottom: 18rem; } .row:first-child::before { height: 18rem; }
+  .cover { width: 278rem; } .pages { width: 24rem; } .back { transform: translateZ(-24rem); }
+  .book { width: 50rem; height: 232rem; } .book[data-look="1"] { width: 44rem; height: 214rem; } .book[data-look="2"] { width: 48rem; height: 244rem; } .book[data-look="3"] { width: 54rem; height: 222rem; } .book[data-soon] { width: 42rem; height: 216rem; }
+  .spine { padding: 12rem 0; } .spine b { font-size: 16.5rem; } .side { width: 90rem; } .top { height: 90rem; }
+  .label { min-height: 0; padding-top: 24rem; } .label h3 { font-size: 25rem; }
+  .label > div:first-child { min-height: 142rem; }
+  .buy { flex-direction: column; align-items: stretch; gap: 16rem; } .buy > div { flex-direction: column; } .buy > div > * { width: 100%; }
+  .slab { border-radius: 24rem; } .offer { margin: 8rem; padding: 26rem 22rem; border-radius: 18rem; } .figure { font-size: 66rem; padding-top: 34rem !important; } .note { margin-bottom: 24rem !important; }
+  .slab ul { padding: 8rem 8rem 18rem; } .slab li { padding: 12rem; font-size: 17rem; }
+}

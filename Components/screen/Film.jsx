@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { whenRevealed } from "@/lib/motion/loader";
+import PressButton from "./PressButton";
 import css from "@/app/academy/academy.module.css";
 
 // ---- modal shell, shared by the films and the course check ----
@@ -23,23 +24,26 @@ export function Modal({ label, onClose, children, wide = false }) {
     return () => { window.removeEventListener("keydown", key); document.documentElement.classList.remove("tb-locked"); opener?.focus?.(); };
   }, [onClose]);
   return createPortal(<div className={css.modal} role="dialog" aria-modal="true" aria-label={label} ref={box} data-lenis-prevent onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <button type="button" className={`${css.pill} ${css.white} ${css.modalClose}`} onClick={onClose}>Close</button>
+    <PressButton tone="white" size="small" className={css.modalClose} onClick={onClose}>Close</PressButton>
     <div className={wide ? css.modalFilm : css.modalBox}>{children}</div>
   </div>, document.body);
 }
 
-export function FilmButton({ film, className, children, label }) {
+// plain: the caller's own button look (the big play mark); otherwise a 3D button
+export function FilmButton({ film, plain = "", tone = "white", size = "", children, label }) {
   const [open, setOpen] = useState(false);
   if (!film?.youtube) return null;
+  const show = () => setOpen(true);
   return <>
-    <button type="button" className={className} onClick={() => setOpen(true)} aria-label={label}>{children}</button>
+    {plain ? <button type="button" className={plain} onClick={show} aria-label={label}>{children}</button> : <PressButton tone={tone} size={size} onClick={show}>{children}</PressButton>}
     {open && <Modal label={film.title} onClose={() => setOpen(false)} wide>
-      <iframe src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&rel=0&playsinline=1`} title={film.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+      <iframe style={{ aspectRatio: film.ratio || 16 / 9 }} src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&rel=0&playsinline=1`} title={film.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
     </Modal>}
   </>;
 }
 
-// one switch for every background film on the page, remembered for the visit
+// background films can always be stopped. the switch stays out of sight until
+// someone reaches it with the keyboard or a screen reader (wcag 2.2.2).
 const PAUSE_EVENT = "academy:films";
 const PAUSE_KEY = "avc_films_paused";
 function subscribe(run) { window.addEventListener(PAUSE_EVENT, run); return () => window.removeEventListener(PAUSE_EVENT, run); }
@@ -48,30 +52,33 @@ function togglePaused() {
   try { sessionStorage.setItem(PAUSE_KEY, isPaused() ? "0" : "1"); } catch { /* private window */ }
   window.dispatchEvent(new Event(PAUSE_EVENT));
 }
+export function FilmSwitch() {
+  const paused = useSyncExternalStore(subscribe, isPaused, () => false);
+  return <button type="button" className={css.filmSwitch} onClick={togglePaused}>{paused ? "Play background films" : "Pause background films"}</button>;
+}
 
 // ---- silent looping film ----
-// the still shows first and stays on phones, on data saver and under reduced
-// motion. the player only exists while it is near the screen.
-export function LoopFilm({ film, priority = false }) {
+// plays the film itself, on phones too. until it starts, a real frame from the
+// video stands in (youtube makes hq2.jpg from the footage), never the cover art.
+// fit: "cover" fills any shape; "own" is for a box already in the film's shape.
+export function LoopFilm({ film, fit = "cover", priority = false }) {
   const box = useRef(null);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
-  const [able, setAble] = useState(false);
   const paused = useSyncExternalStore(subscribe, isPaused, () => false);
+  const id = film?.youtube;
   useEffect(() => {
-    if (!film?.youtube || !window.matchMedia("(min-width: 1100px) and (prefers-reduced-motion: no-preference)").matches || navigator.connection?.saveData) return undefined;
+    if (!id || window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return undefined;
     let observer;
     const cancel = whenRevealed(() => {
-      setAble(true);
       observer = new IntersectionObserver(([entry]) => { setLive(entry.isIntersecting); if (!entry.isIntersecting) setReady(false); }, { rootMargin: "10%" });
       if (box.current) observer.observe(box.current);
     });
     return () => { cancel(); observer?.disconnect(); };
-  }, [film]);
-  return <><span className={css.loop} ref={box} aria-hidden="true">
-    {film?.poster && <img src={film.poster} alt="" style={{ objectPosition: film.focal }} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />}
-    {live && !paused && <iframe data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&mute=1&loop=1&playlist=${film.youtube}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={() => window.setTimeout(() => setReady(true), 2600)} />}
-  </span>
-    {able && <button type="button" className={css.filmSwitch} onClick={() => { setReady(false); togglePaused(); }}>{paused ? "Play background film" : "Pause background film"}</button>}
-  </>;
+  }, [id]);
+  const ratio = film?.ratio || 16 / 9;
+  return <span className={css.loop} data-fit={fit} ref={box} aria-hidden="true" style={{ "--ratio": ratio }}>
+    {id ? <img src={`https://i.ytimg.com/vi/${id}/hq2.jpg`} alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : film?.poster && <img src={film.poster} data-photo="" alt="" style={{ objectPosition: film.focal }} decoding="async" />}
+    {live && !paused && <iframe data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={() => window.setTimeout(() => setReady(true), 1800)} />}
+  </span>;
 }

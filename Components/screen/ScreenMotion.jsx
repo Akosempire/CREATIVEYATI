@@ -35,9 +35,6 @@ export default function ScreenMotion() {
         ScrollTrigger.refresh();
       });
 
-      // ---- stats: characters come up from behind a mask ----
-      find("stat").forEach((stat) => gsap.from(stat.querySelectorAll("i"), { yPercent: 115, duration: 0.9, stagger: 0.04, ease: "power4.out", scrollTrigger: { trigger: stat, start: "top 88%" } }));
-
       // ---- featured film grows until it meets its corner marks ----
       find("grow").forEach((film) => gsap.fromTo(film, { scale: 0.86 }, { scale: 1, ease: "none", scrollTrigger: { trigger: film, start: "top 95%", end: "center 55%", scrub: true } }));
 

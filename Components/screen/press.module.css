@@ -1,0 +1,23 @@
+/* ---- 3D buttons ----
+   the element itself is the button's edge; .face is the top, raised off it.
+   --r keeps them right both on the academy page (1rem = 1px) and elsewhere. */
+.press { --r: 1px; --lx: 50%; position: relative; display: inline-block; flex: 0 0 auto; padding: 0 0 calc(5 * var(--r)); border: 0; border-radius: calc(15 * var(--r)); color: #fff; font: 600 calc(16 * var(--r))/1 Inter, "Geist Brand", sans-serif; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:global(html):has(main[data-screen="full"]) .press { --r: 1rem; }
+.face { position: relative; display: flex; align-items: center; justify-content: center; gap: calc(10 * var(--r)); min-height: calc(54 * var(--r)); padding: 0 calc(28 * var(--r)); overflow: hidden; border-radius: inherit; }
+/* the moving light */
+.face::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--lx) -20%, #ffffff5c, transparent 62%); opacity: .55; transition: opacity .3s; pointer-events: none; }
+.press:hover .face::before { opacity: 1; }
+
+.green { background: linear-gradient(#0d3a29, #061d14); box-shadow: 0 0 0 1px #000, 0 0 0 calc(2 * var(--r)) #ffffff24, 0 calc(16 * var(--r)) calc(30 * var(--r)) calc(-12 * var(--r)) #2a9a6f8c; }
+.green .face { background: linear-gradient(#23684d, #174c38 52%, #123f2e); box-shadow: inset 0 1px 0 #ffffff66, inset 0 calc(-1 * var(--r)) 0 #ffffff1a, inset 0 0 calc(14 * var(--r)) #0000002e; color: #fff; text-shadow: 0 1px 0 #00000059; }
+.white { background: linear-gradient(#a3b0a9, #6f7d76); box-shadow: 0 0 0 1px #000, 0 calc(16 * var(--r)) calc(30 * var(--r)) calc(-14 * var(--r)) #ffffff59; }
+.white .face { background: linear-gradient(#fff, #e6ece9); box-shadow: inset 0 calc(1.5 * var(--r)) 0 #fff, inset 0 calc(-1 * var(--r)) 0 #00000014; color: #0b0f0d; }
+.dark { background: #050706; box-shadow: 0 0 0 1px #000, 0 0 0 calc(2 * var(--r)) #ffffff2e; }
+.dark .face { background: linear-gradient(#323735, #1b1f1d 55%, #151817); box-shadow: inset 0 1px 0 #ffffff4d, inset 0 calc(-1 * var(--r)) 0 #ffffff12; color: #fff; }
+.small { padding-bottom: calc(4 * var(--r)); border-radius: calc(12 * var(--r)); font-size: calc(14 * var(--r)); }
+.small .face { min-height: calc(38 * var(--r)); padding: 0 calc(17 * var(--r)); }
+.round { border-radius: 50%; }
+.round .face { width: calc(54 * var(--r)); padding: 0; font: 400 calc(20 * var(--r))/1 system-ui, sans-serif; }
+.wide { width: 100%; }
+.wide .face { min-height: calc(62 * var(--r)); font-size: calc(18 * var(--r)); }
+.press:focus-visible { outline: 2px solid #6fcba5 !important; outline-offset: calc(5 * var(--r)) !important; }

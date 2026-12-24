@@ -23,7 +23,7 @@ Three pages share one layout: a fixed intro panel on the left and an image-led s
 | `app/page.js`, `app/services/page.js`, `app/about/page.js` | Render `HomePortfolio` with `page` set to `work`, `services` or `about`. |
 | `Components/home/HomePortfolio.jsx` + `home.css` | Panel (intro, hatched divider, testimonial carousel) and stream (case cards, services, shot tiles, about, contact + "Send a brief" sheet), progressive edge blur. |
 | `Components/home/BookButton.jsx` | "Book a call" button: 3-arrow track + canvas particles on hover. |
-| `Components/site/TopBar.jsx` + `kit.css` | Shared top bar (avatar, letter-roll name, menu sheet portalled to body) and design tokens. |
+| `Components/site/TopBar.jsx` + `kit.css` | Shared top bar (avatar, letter-roll name; links shown from 810px, on their own row in the homepage panel; below that a menu sheet portalled to body) and design tokens. |
 | `Components/PublicHeader.jsx` / `PublicFooter.jsx` | Every other public page: TopBar + `site/site-language.css` (scoped to `body:has(.sl-nav)`, so admin and the student area are untouched) + scroll reveal. |
 | `lib/video-aspect.js` | Works out a video's real shape (upload metadata, Drive thumbnail, YouTube letterbox, `/shorts/`), admin orientation is the fallback. |
 

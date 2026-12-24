@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import "./kit.css";
 
-// shared top bar: avatar + name (letter roll on hover) and a 2-line menu.
+// shared top bar: avatar + name (letter roll on hover) and the menu.
+// desktop shows the links; phones get them behind the 2-line button.
 // used inside the homepage panel and across the top of every other page.
 
 export const MENU = [
@@ -52,6 +54,8 @@ export default function TopBar({ site = {}, signedIn = false, className = "", ct
   }, [open]);
 
   const close = () => setOpen(false);
+  const path = usePathname();
+  const isHere = (href) => href === "/#work" ? path === "/" || path.startsWith("/work/") : path === href;
   // the sheet lives on <body> so no panel or blur layer can sit over it
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
@@ -61,6 +65,10 @@ export default function TopBar({ site = {}, signedIn = false, className = "", ct
         <Avatar src={site.profileImage} name={name} />
         <RollText text={name} />
       </Link>
+      <nav className="tb-links" aria-label="Main">
+        {MENU.map(([href, label]) => <Link href={href} key={href} aria-current={isHere(href) ? "page" : undefined}>{label}</Link>)}
+      </nav>
+      <Link href={signedIn ? "/learn" : "/login"} className="tb-sign">{signedIn ? "My learning" : "Sign in"}</Link>
       {cta && <Link href={cta.href} className="tb-cta" onClick={close}>{cta.label}</Link>}
       <button type="button" ref={button} className={`tb-burger${open ? " is-open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="tb-sheet" onClick={() => setOpen((v) => !v)}>
         <span /><span />

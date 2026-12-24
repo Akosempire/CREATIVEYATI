@@ -206,3 +206,16 @@ body:has(.hp) .pwa-install p { display: none; }
   .hp-portrait { max-width: 280px; }
   .hp-notes div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* tablet: the stream is too narrow for portrait and text side by side */
+@media (min-width: 810px) and (max-width: 1099px) { .hp-about-body { grid-template-columns: minmax(0, 1fr); gap: 24px; } .hp-portrait { max-width: 280px; } }
+
+/* short laptop screens: keep air between the menu, intro and quotes */
+@media (min-width: 810px) and (max-height: 740px) {
+  .hp-intro { gap: 14px; padding-block: 16px; }
+  .hp-h1 { font-size: clamp(34px, 3vw, 42px); }
+  .hp-panel .hp-hatch { height: 20px; }
+  .hp-quotes { min-height: 0; padding-bottom: 66px; } /* room for the install button */
+  .hp-progress { padding: 8px 0 14px; }
+  .hp-quotes blockquote { margin-bottom: 14px; font-size: 16px; -webkit-line-clamp: 3; }
+}

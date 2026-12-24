@@ -54,6 +54,31 @@ html.tb-locked, html.tb-locked body { overflow: hidden; }
 .tb-burger.is-open span:last-child { transform: rotate(-45deg); }
 .tb-burger:focus-visible, .tb-id:focus-visible { outline: 2px solid var(--k-ink); outline-offset: 2px; }
 
+/* desktop: the links sit in the bar. phones: behind the button */
+.tb-links, .tb .tb-sign { display: none; }
+@media (min-width: 810px) {
+  .tb-burger { display: none; }
+  .tb-links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .tb .tb-sign { display: inline-flex; }
+  .tb .tb-cta { margin-left: 0; }
+  .tb :is(.tb-links a, .tb-sign) { position: relative; align-items: center; padding: 8px 10px; color: var(--k-ink-60); font: 400 14px/20px var(--k-sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; transition: color .25s var(--k-ease); }
+  .tb :is(.tb-links a, .tb-sign)::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 5px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--k-ease); }
+  .tb :is(.tb-links a, .tb-sign):is(:hover, :focus-visible, [aria-current]) { color: var(--k-ink); }
+  .tb :is(.tb-links a, .tb-sign):is(:hover, [aria-current])::after { transform: none; }
+  .tb :is(.tb-links a, .tb-sign):focus-visible { outline: 2px solid var(--k-ink); outline-offset: -2px; border-radius: 6px; }
+  /* the homepage panel is narrow, so the links take a row of their own */
+  .tb.tb-in-panel { flex-wrap: wrap; align-content: flex-start; gap: 0 16px; height: 101px; }
+  .tb-in-panel .tb-id, .tb-in-panel .tb-sign { height: 60px; }
+  .tb.tb-in-panel .tb-sign { margin-right: -10px; }
+  .tb.tb-in-panel .tb-sign::after { bottom: 17px; }
+  .tb-in-panel .tb-links { order: 3; flex: 0 0 calc(100% + 40px); justify-content: space-between; height: 40px; margin: 0 -20px; padding: 0 10px; border-top: 1px solid var(--k-line); }
+}
+@media (min-width: 810px) and (max-width: 1199px) {
+  .tb-in-panel .tb-links { gap: 0; padding: 0 13px; }
+  .tb .tb-links a { padding-inline: 7px; }
+  .tb .tb-links a::after { left: 7px; right: 7px; }
+}
+
 .tb-scrim { position: fixed; inset: 0; z-index: 70; background: rgba(8, 8, 8, .18); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .tb-sheet { position: fixed; z-index: 71; top: 12px; right: 12px; width: min(360px, calc(100vw - 24px)); padding: 10px; border: 1px solid var(--k-line); border-radius: 16px; background: #fff; box-shadow: 0 20px 60px rgba(8, 8, 8, .12); font-family: var(--k-sans); }
 .tb-sheet ul { margin: 0; padding: 0; list-style: none; }
@@ -89,5 +114,5 @@ html.tb-locked, html.tb-locked body { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tb-roll-ch > span, .bk-arrows span, .tb-burger span { transition: none; }
+  .tb-roll-ch > span, .bk-arrows span, .tb-burger span, .tb-links a, .tb-links a::after, .tb-sign, .tb-sign::after { transition: none !important; }
 }

@@ -25,7 +25,7 @@ export default function PriceStage({ title, price, note, items, cta }) {
       <p className={css.srOnly}>{price}{note && `, ${note}`}</p>
       <p className={css.figure} aria-hidden="true">{[...price].map((character, index) => <span key={index}><motion.i initial={still ? false : { y: "110%" }} animate={seen ? { y: 0 } : undefined} transition={{ type: "spring", stiffness: 210, damping: 22, delay: 0.05 * index }}>{character}</motion.i></span>)}</p>
       {note && <p className={css.note} aria-hidden="true">{note}</p>}
-      <PressButton href={cta.href} wide>{cta.label}</PressButton>
+      <PressButton href={cta.href} swap={cta.swap} wide>{cta.label}</PressButton>
       <p className={css.after}>Your course opens as soon as you’ve paid.</p>
     </div>
     <ul onPointerLeave={() => setOver(-1)}>{items.map((item, index) => <li key={item} onPointerEnter={() => setOver(index)}>

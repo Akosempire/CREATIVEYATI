@@ -18,7 +18,7 @@ export default function CourseCheck({ modules, cta }) {
   const wanted = answers[1] ? modules.find((module) => new RegExp(answers[1].match, "i").test(module.title)) || modules[0] : null;
   const first = answers[0] === CHECK[0].options[0] ? modules[0] : wanted;
   return <>
-    <PressButton onClick={() => setOpen(true)}>Take the quiz</PressButton>
+    <PressButton onClick={() => setOpen(true)} swap="Just 2 questions">Take the quiz</PressButton>
     {open && <Modal label="Where to start" onClose={close}>
       {question ? <>
         <p className={css.label}>[ {step + 1} of {CHECK.length} ]</p>

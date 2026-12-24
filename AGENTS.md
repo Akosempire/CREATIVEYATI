@@ -38,6 +38,7 @@ The academy is a dark screening room in the brand's own colour and type: black, 
 - Courses, checkout, sign-in, payment and certificate pages: `<PublicHeader screen />`, which brings `Components/screen/screen-theme.css`.
 - `Components/site/SiteLoader.jsx` is the count-to-100 screen on every page except admin. Animations that open a page should start through `whenRevealed()` in `lib/motion/loader.js`.
 - Accessibility is checked to WCAG 2.2 AA. Keep: `#6fcba5` (not `#174c38`) for green text on black; the overlays on footage dark enough for white text over a white frame; `FilmSwitch`, the pause switch that only shows on keyboard focus (the owner wants it out of sight, wcag 2.2.2 wants it there); the 1.2px cap on the root size, which is what lets browser zoom double the text.
+- `PressButton` takes `swap`, the words it rolls to on hover (decorative, hidden from screen readers). Laurel digits are reels in `Laurels.jsx`; they spin when the page opens and again on hover.
 - Quotes and figures must be real: client quotes are labelled as clients, `REVIEWS` is for students.
 
 Brand elsewhere: white, ink `#080808`, hairlines `#e8e8e8`, brand green `#174c38` as the one accent (buttons, avatar, progress, credits). Never pair green with black text. Fonts: Geist (everything), Inter 600 (buttons), Kantumruy Pro (badge/labels).

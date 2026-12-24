@@ -30,12 +30,12 @@ export function Modal({ label, onClose, children, wide = false }) {
 }
 
 // plain: the caller's own button look (the big play mark); otherwise a 3D button
-export function FilmButton({ film, plain = "", tone = "white", size = "", children, label }) {
+export function FilmButton({ film, plain = "", tone = "white", size = "", swap = "", children, label }) {
   const [open, setOpen] = useState(false);
   if (!film?.youtube) return null;
   const show = () => setOpen(true);
   return <>
-    {plain ? <button type="button" className={plain} onClick={show} aria-label={label}>{children}</button> : <PressButton tone={tone} size={size} onClick={show}>{children}</PressButton>}
+    {plain ? <button type="button" className={plain} onClick={show} aria-label={label}>{children}</button> : <PressButton tone={tone} size={size} swap={swap} onClick={show}>{children}</PressButton>}
     {open && <Modal label={film.title} onClose={() => setOpen(false)} wide>
       <iframe style={{ aspectRatio: film.ratio || 16 / 9 }} src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&rel=0&playsinline=1`} title={film.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
     </Modal>}

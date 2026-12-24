@@ -31,7 +31,7 @@ export default function ClientFilms({ slides, label }) {
     <div className={css.clientNav}>
       <PressButton tone="dark" size="round" onClick={() => go(-1)} aria-label="Previous client">←</PressButton>
       <PressButton tone="dark" size="round" onClick={() => go(1)} aria-label="Next client">→</PressButton>
-      <FilmButton film={slide.film} tone="dark">Watch with sound</FilmButton>
+      <FilmButton film={slide.film} tone="dark" swap="Play the film">Watch with sound</FilmButton>
     </div>
   </div>;
 }

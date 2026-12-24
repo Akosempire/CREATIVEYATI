@@ -71,6 +71,8 @@ export default async function AcademyPage() {
   const cta = !course ? { label: "Ask about training", href: "/#contact" }
     : enrolled ? { label: "Continue learning", href: `/learn/${course.slug}` }
     : { label: price === 0 ? "Enroll for free" : `Enroll now – ${priceLabel}`, href: `/checkout/${course.id}` };
+  // what the enroll buttons turn into under the pointer
+  const swap = !course ? "Send a message" : enrolled ? "Pick up where you left off" : "Start lesson 1 today";
   const modules = (course?.sections || []).filter((section) => section.lessons.length).map((section) => ({ ...section, title: titleCase(section.title) }));
   const stats = courseStats(modules);
   const length = courseLength(course);
@@ -105,7 +107,7 @@ export default async function AcademyPage() {
       <LoopFilm film={heroFilm} priority />
       <div>
         <h1 data-m="hero" aria-label={SCREEN.hero.join(" ")}>{SCREEN.hero.map((line) => <span key={line} aria-hidden="true"><span>{line}</span></span>)}</h1>
-        <div className={css.pair} data-m="hero-after"><PressButton href={cta.href}>{cta.label}</PressButton><FilmButton film={showreel}>Watch the showreel</FilmButton></div>
+        <div className={css.pair} data-m="hero-after"><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton><FilmButton film={showreel} swap="See Idayat’s work">Watch the showreel</FilmButton></div>
         <Laurels items={laurels} />
       </div>
       <FilmSwitch />
@@ -132,8 +134,8 @@ export default async function AcademyPage() {
       <h2>{SCREEN.shelf}</h2>
       <Bookshelf course={{ title: course.title, cover: course.coverImageUrl, focal: `${course.coverFocalX}% ${course.coverFocalY}%`, body: course.shortDescription || HERO.body, note: `The whole course${stats.lessonCount ? `, ${stats.lessonCount} lessons` : ""}` }}
         modules={modules.map((module) => ({ id: module.id, title: module.title, short: spine(module.title), note: moduleNote(module), body: moduleCopy(module) }))}
-        upcoming={UPCOMING.map(({ title, short, body }) => ({ title, short, body }))} price={priceLabel} cta={{ ...cta, label: enrolled ? "Continue learning" : "Enroll now" }} more={`/courses/${course.slug}`} />
-      {others.length > 0 && <div className={css.others}>{others.map((item) => <article key={item.id}><h3>{item.title}</h3><p>{item.shortDescription}</p><p className={css.price}>{coursePrice(item) ? formatPrice(coursePrice(item), item.currency) : "Free"}</p><PressButton href={`/courses/${item.slug}`} tone="dark">Learn more</PressButton></article>)}</div>}
+        upcoming={UPCOMING.map(({ title, short, body }) => ({ title, short, body }))} price={priceLabel} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} more={`/courses/${course.slug}`} />
+      {others.length > 0 && <div className={css.others}>{others.map((item) => <article key={item.id}><h3>{item.title}</h3><p>{item.shortDescription}</p><p className={css.price}>{coursePrice(item) ? formatPrice(coursePrice(item), item.currency) : "Free"}</p><PressButton href={`/courses/${item.slug}`} tone="dark" swap="See the course">Learn more</PressButton></article>)}</div>}
     </section>}
 
     {modules.length > 0 && <section className={css.syllabus} id="curriculum">
@@ -148,7 +150,7 @@ export default async function AcademyPage() {
 
     <section className={css.finder}>
       <h2>{SCREEN.finder}</h2>
-      <div className={css.pair}>{modules.length > 0 && <CourseCheck cta={cta} modules={modules.map((module) => ({ title: module.title, lessons: module.lessons.length }))} />}<PressButton href="#pricing" tone="dark">See the price</PressButton></div>
+      <div className={css.pair}>{modules.length > 0 && <CourseCheck cta={cta} modules={modules.map((module) => ({ title: module.title, lessons: module.lessons.length }))} />}<PressButton href="#pricing" tone="dark" swap={price > 0 ? `${priceLabel}, once` : ""}>See the price</PressButton></div>
       {showreel && <div className={css.feature}><div data-m="grow"><LoopFilm film={showreel} /><FilmButton film={showreel} plain={css.play} label={`Play ${showreel.title}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor" /></svg></FilmButton></div></div>}
       <div className={css.rows}><h3>Who it’s for</h3><ul>{AUDIENCE.map((item) => <li key={item}>{item}</li>)}</ul></div>
     </section>
@@ -170,8 +172,8 @@ export default async function AcademyPage() {
 
     <section className={css.pricing} id="pricing">
       <h2>{SCREEN.pricing}</h2>
-      {course && <PriceStage title={course.title} price={priceLabel} note={price > 0 ? "One-time payment" : ""} items={includes.list} cta={{ ...cta, label: enrolled ? "Continue learning" : "Enroll now" }} />}
-      <ul className={css.soon}>{UPCOMING.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.body}</p><PressButton href={item.href || "/#contact"} tone="dark" size="small">{item.href ? "Learn more" : "Ask about it"}</PressButton></li>)}</ul>
+      {course && <PriceStage title={course.title} price={priceLabel} note={price > 0 ? "One-time payment" : ""} items={includes.list} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} />}
+      <ul className={css.soon}>{UPCOMING.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.body}</p><PressButton href={item.href || "/#contact"} tone="dark" size="small" swap={item.href ? "" : "Send a message"}>{item.href ? "Learn more" : "Ask about it"}</PressButton></li>)}</ul>
     </section>
 
     <div className={css.ticker} aria-hidden="true"><p data-m="ticker">{[...topics, ...topics].map((topic, index) => <span key={index}>{topic}</span>)}</p></div>
@@ -184,7 +186,7 @@ export default async function AcademyPage() {
 
     <section className={css.final}>
       <LoopFilm film={heroFilm} />
-      <div><h2>Your first AI video is one lesson away.</h2><PressButton href={cta.href}>{cta.label}</PressButton>
+      <div><h2>Your first AI video is one lesson away.</h2><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton>
         <p>Need a video for your brand instead? <a href={booking} {...(booking.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>Book a call</a></p></div>
     </section>
 

@@ -44,6 +44,12 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .laurels li { display: flex; align-items: center; gap: 7rem; }
 .laurels svg { flex: 0 0 auto; width: 19rem; height: 50rem; color: var(--lit); }
 .laurels .flip { transform: scaleX(-1); }
+.reels { display: inline-flex; line-height: 1.1; }
+.reels > span { height: 1.1em; }
+.reel { display: block; height: 1.1em; overflow: hidden; }
+.reel > span { display: block; }
+.reel i { display: block; height: 1.1em; line-height: 1.1; font-style: normal; text-align: center; font-variant-numeric: tabular-nums; }
+.laurels li { cursor: default; }
 .laurels p { text-align: center; max-width: 150rem; color: #ffffffd9; font-size: 14rem; line-height: 1.25; }
 .laurels strong { display: block; color: #fff; font-size: 23rem; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
 

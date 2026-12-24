@@ -8,6 +8,10 @@
 .face::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--lx) -20%, #ffffff5c, transparent 62%); opacity: .55; transition: opacity .3s; pointer-events: none; }
 .press:hover .face::before { opacity: 1; }
 
+/* both lines share one cell, so the button is always wide enough for either */
+.words { position: relative; display: grid; overflow: hidden; padding: .22em 0; margin: -.22em 0; }
+.words > span { grid-area: 1 / 1; display: block; text-align: center; }
+
 .green { background: linear-gradient(#0d3a29, #061d14); box-shadow: 0 0 0 1px #000, 0 0 0 calc(2 * var(--r)) #ffffff24, 0 calc(16 * var(--r)) calc(30 * var(--r)) calc(-12 * var(--r)) #2a9a6f8c; }
 .green .face { background: linear-gradient(#23684d, #174c38 52%, #123f2e); box-shadow: inset 0 1px 0 #ffffff66, inset 0 calc(-1 * var(--r)) 0 #ffffff1a, inset 0 0 calc(14 * var(--r)) #0000002e; color: #fff; text-shadow: 0 1px 0 #00000059; }
 .white { background: linear-gradient(#a3b0a9, #6f7d76); box-shadow: 0 0 0 1px #000, 0 calc(16 * var(--r)) calc(30 * var(--r)) calc(-14 * var(--r)) #ffffff59; }

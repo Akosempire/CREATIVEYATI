@@ -44,7 +44,7 @@ export default function Bookshelf({ course, modules, upcoming, price, cta, more 
       </AnimatePresence>
       <div className={css.buy}>
         <p>{price}</p>
-        <div><PressButton href={cta.href}>{cta.label}</PressButton><PressButton href={more} tone="dark">Learn more</PressButton></div>
+        <div><PressButton href={cta.href} swap={cta.swap}>{cta.label}</PressButton><PressButton href={more} tone="dark" swap="See the course">Learn more</PressButton></div>
       </div>
     </div>
   </div>;

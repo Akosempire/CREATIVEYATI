@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { whenRevealed } from "@/lib/motion/loader";
 import css from "@/app/academy/academy.module.css";
@@ -39,6 +39,16 @@ export function FilmButton({ film, className, children, label }) {
   </>;
 }
 
+// one switch for every background film on the page, remembered for the visit
+const PAUSE_EVENT = "academy:films";
+const PAUSE_KEY = "avc_films_paused";
+function subscribe(run) { window.addEventListener(PAUSE_EVENT, run); return () => window.removeEventListener(PAUSE_EVENT, run); }
+function isPaused() { try { return sessionStorage.getItem(PAUSE_KEY) === "1"; } catch { return false; } }
+function togglePaused() {
+  try { sessionStorage.setItem(PAUSE_KEY, isPaused() ? "0" : "1"); } catch { /* private window */ }
+  window.dispatchEvent(new Event(PAUSE_EVENT));
+}
+
 // ---- silent looping film ----
 // the still shows first and stays on phones, on data saver and under reduced
 // motion. the player only exists while it is near the screen.
@@ -46,17 +56,22 @@ export function LoopFilm({ film, priority = false }) {
   const box = useRef(null);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
+  const [able, setAble] = useState(false);
+  const paused = useSyncExternalStore(subscribe, isPaused, () => false);
   useEffect(() => {
-    if (!film?.youtube || !window.matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)").matches || navigator.connection?.saveData) return undefined;
+    if (!film?.youtube || !window.matchMedia("(min-width: 1100px) and (prefers-reduced-motion: no-preference)").matches || navigator.connection?.saveData) return undefined;
     let observer;
     const cancel = whenRevealed(() => {
+      setAble(true);
       observer = new IntersectionObserver(([entry]) => { setLive(entry.isIntersecting); if (!entry.isIntersecting) setReady(false); }, { rootMargin: "10%" });
       if (box.current) observer.observe(box.current);
     });
     return () => { cancel(); observer?.disconnect(); };
   }, [film]);
-  return <span className={css.loop} ref={box} aria-hidden="true">
+  return <><span className={css.loop} ref={box} aria-hidden="true">
     {film?.poster && <img src={film.poster} alt="" style={{ objectPosition: film.focal }} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />}
-    {live && <iframe data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&mute=1&loop=1&playlist=${film.youtube}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={() => window.setTimeout(() => setReady(true), 2600)} />}
-  </span>;
+    {live && !paused && <iframe data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${film.youtube}?autoplay=1&mute=1&loop=1&playlist=${film.youtube}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={() => window.setTimeout(() => setReady(true), 2600)} />}
+  </span>
+    {able && <button type="button" className={css.filmSwitch} onClick={() => { setReady(false); togglePaused(); }}>{paused ? "Play background film" : "Pause background film"}</button>}
+  </>;
 }

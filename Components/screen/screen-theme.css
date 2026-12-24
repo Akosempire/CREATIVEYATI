@@ -9,7 +9,7 @@ body:has(.sl-screen) {
   --background: #000; --foreground: #fff; --muted: var(--s-dim); --muted-foreground: var(--s-dim); --border: var(--s-line); --accent: #174c38; --accent-foreground: #fff; --site-accent: #174c38;
   background: #000; color: #fff; color-scheme: dark;
 }
-html:has(.sl-screen) { background: #000; }
+html:has(.sl-screen) { background: #000; scroll-padding-top: 84px; }
 /* older sheets hardcode light greens; everything on these pages drops back to
    the room, and only the pieces named further down get a surface again */
 body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note, .fm-auth-main) :is(div, section, article, aside, header, footer, nav, form, ul, ol, li, dl, dt, dd, p, h1, h2, h3, h4, strong, span, small, em, b, label, details, summary, a, figure, blockquote):not(.print-document, .print-document *, .player *, .avc-toast *) { background-color: transparent; background-image: none; border-color: var(--s-line); color: inherit; }
@@ -41,7 +41,7 @@ body:has(.sl-screen.sl-screen) .catalog-categories button { border-radius: 99px;
 body:has(.sl-screen.sl-screen) .catalog-categories button[aria-pressed=true] { border-color: #fff; background: #fff; color: #000; }
 
 /* ---- fields ---- */
-body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note) :is(input:not([type=checkbox], [type=radio], [type=hidden]), textarea, select) { border-color: #ffffff59; background: #111; color: #fff; box-shadow: none; }
+body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note) :is(input:not([type=checkbox], [type=radio], [type=hidden]), textarea, select) { border-color: #ffffff80; background: #111; color: #fff; box-shadow: none; }
 body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth, .public-note) :is(input, textarea, select):focus { border-color: var(--s-lit); }
 body:has(.sl-screen.sl-screen.sl-screen) :is(.public-page, .fm-auth) :is(input, textarea)::placeholder { color: #ffffff80; }
 body:has(.sl-screen.sl-screen.sl-screen) .checkout-discount-input button, body:has(.sl-screen.sl-screen.sl-screen) .password-visibility { border-color: #ffffff59; background: transparent; color: #fff; }

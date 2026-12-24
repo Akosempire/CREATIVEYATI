@@ -187,7 +187,7 @@ function Float({ children, reduce, delay = 0 }) {
 function CaseCard({ project, priority }) {
   const ref = useRef(null);
   const { y, scale, opacity, bgY, reduce } = useDrift(ref);
-  return <Link ref={ref} href={project.href} className="hp-case" aria-label={`${project.name}${project.client ? `, ${project.client}` : ""}: view case study`}>
+  return <Link ref={ref} href={project.href} className="hp-case">
     <Glass src={project.poster} y={bgY} />
     <motion.span className="hp-case-inner" style={{ y, scale, opacity }}>
       <Float reduce={reduce}><Mockup project={project} priority={priority} /></Float>

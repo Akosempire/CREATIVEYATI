@@ -34,6 +34,7 @@ The academy is a dark screening room in the brand's own colour and type: black, 
 - `/academy`: `app/academy/academy.module.css`, with 1rem = 1px of a 1440 design (set on `html:has(.page)`, that page only). Words for it are in `lib/content/academy-screen.js`; facts, reasons and answers in `lib/content/academy.js`. `Components/screen/ScreenMotion.jsx` runs all GSAP + Lenis movement through `data-m` attributes.
 - Courses, checkout, sign-in, payment and certificate pages: `<PublicHeader screen />`, which brings `Components/screen/screen-theme.css`.
 - `Components/site/SiteLoader.jsx` is the count-to-100 screen on every page except admin. Animations that open a page should start through `whenRevealed()` in `lib/motion/loader.js`.
+- Accessibility is checked to WCAG 2.2 AA. Keep: `#6fcba5` (not `#174c38`) for green text on black; the overlays on footage dark enough for white text over a white frame; the pause switch in `LoopFilm`; the 1.2px cap on the root size, which is what lets browser zoom double the text.
 - Quotes and figures must be real: client quotes are labelled as clients, `REVIEWS` is for students.
 
 Brand elsewhere: white, ink `#080808`, hairlines `#e8e8e8`, brand green `#174c38` as the one accent (buttons, avatar, progress, credits). Never pair green with black text. Fonts: Geist (everything), Inter 600 (buttons), Kantumruy Pro (badge/labels).

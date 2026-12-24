@@ -122,7 +122,7 @@ export default async function AcademyPage() {
 
     <section className={css.stats}>
       <h2>{SCREEN.stats}</h2>
-      <dl>{figures.map(([figure, label]) => <div key={label}><dt>{label}</dt><dd data-m="stat" aria-label={figure}>{[...figure].map((character, index) => <span key={index} aria-hidden="true"><i>{character}</i></span>)}</dd></div>)}</dl>
+      <dl>{figures.map(([figure, label]) => <div key={label}><dt>{label}</dt><dd data-m="stat"><span className={css.srOnly}>{figure}</span>{[...figure].map((character, index) => <span key={index} aria-hidden="true"><i>{character}</i></span>)}</dd></div>)}</dl>
     </section>
 
     <QuoteSlider slides={quoteSlides(films)} label="What people say" />
@@ -168,7 +168,7 @@ export default async function AcademyPage() {
     </section>
 
     <section className={css.teacher} id="instructor">
-      <div className={css.teacherPhoto}><Image src={portrait} alt="Idayat Ibrahim, AI video creator and Academy instructor" fill sizes="(max-width: 899px) 100vw, 50vw" /></div>
+      <div className={css.teacherPhoto}><Image src={portrait} alt="Idayat Ibrahim, AI video creator and Academy instructor" fill sizes="(max-width: 1099px) 100vw, 50vw" /></div>
       <div><h2>Learn from someone who does this every day.</h2>{INSTRUCTOR.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
     </section>
 

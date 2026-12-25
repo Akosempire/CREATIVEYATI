@@ -19,7 +19,7 @@ import { getSiteContent } from "@/lib/data/site";
 import { getPublicSocialLinks } from "@/lib/data/social";
 import { getShowcase } from "@/lib/data/showcase";
 import { getStudentUser } from "@/lib/supabase/server";
-import { courseLength, courseStats, formatDuration, moduleDuration } from "@/lib/course-format";
+import { courseLength, courseStats, formatDuration, moduleDuration, titleCase } from "@/lib/course-format";
 import { formatPrice } from "@/lib/money/format";
 import { getYouTubeId } from "@/lib/youtube";
 import { TESTIMONIALS } from "@/lib/content/home";
@@ -35,12 +35,6 @@ export const metadata = {
   alternates: { canonical: `${origin}/academy` },
   ...shareCard({ title: "Learn AI video creation. Start earning from it.", description: "A step-by-step recorded course with Idayat Ibrahim: realistic characters, AI video, editing and how to get clients.", url: `${origin}/academy`, image: COVERS.academy }),
 };
-
-// module names are typed in capitals in the admin; read them as titles here
-function titleCase(text) {
-  if (text !== text.toUpperCase()) return text;
-  return text.toLowerCase().replace(/(^|[\s:&/])([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase()).replace(/\bAi\b/g, "AI").replace(/\bCapcut\b/g, "CapCut");
-}
 
 // each quote with the film it is about: a pasted link first, then the project
 // with that name in its title, then the showreel, which is credited as such

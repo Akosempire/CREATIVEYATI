@@ -137,7 +137,20 @@ function Preview({ preview, frameRef, coverRatio, videoRatio }) {
   const allowed = useState(canPreview)[0];
   const matches = Math.abs(Math.log(videoRatio / coverRatio)) < 0.15;
   // unmounting when off screen frees the player and resets its fade
-  return allowed && matches && inView ? <LivePlayer id={preview.id} coverRatio={coverRatio} videoRatio={videoRatio} /> : null;
+  if (!allowed || !matches || !inView) return null;
+  if (preview.kind === "file") return <ClipPlayer name={preview.name} />;
+  return <LivePlayer id={preview.id} coverRatio={coverRatio} videoRatio={videoRatio} />;
+}
+
+// our own file: fades in the moment it is really playing
+function ClipPlayer({ name }) {
+  const [ready, setReady] = useState(false);
+  return <motion.span className="hp-preview" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.8, ease }}>
+    <video autoPlay muted loop playsInline disablePictureInPicture tabIndex={-1} onPlaying={() => setReady(true)}>
+      <source src={`/films/${name}.webm`} type='video/webm; codecs="vp9"' />
+      <source src={`/films/${name}.mp4`} type="video/mp4" />
+    </video>
+  </motion.span>;
 }
 
 function LivePlayer({ id, coverRatio, videoRatio }) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { whenCounted, whenRevealed } from "@/lib/motion/loader";
+import { FILM_CLIPS } from "@/lib/content/academy-screen";
 import PressButton from "./PressButton";
 import css from "@/app/academy/academy.module.css";
 
@@ -57,6 +58,20 @@ export function FilmSwitch() {
   return <button type="button" className={css.filmSwitch} onClick={togglePaused}>{paused ? "Play background films" : "Pause background films"}</button>;
 }
 
+// our own copy: one element that pauses in place instead of being removed
+function Clip({ name, playing }) {
+  const video = useRef(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (playing) video.current?.play().catch(() => {});
+    else video.current?.pause();
+  }, [playing]);
+  return <video ref={video} data-ready={ready || undefined} muted loop playsInline preload="none" disablePictureInPicture tabIndex={-1} onPlaying={() => setReady(true)}>
+    <source src={`/films/${name}.webm`} type='video/webm; codecs="vp9"' />
+    <source src={`/films/${name}.mp4`} type="video/mp4" />
+  </video>;
+}
+
 // ---- silent looping film ----
 // plays the film itself, on phones too. until it starts, a real frame from the
 // video stands in (youtube makes hq2.jpg from the footage), never the cover art.
@@ -66,7 +81,7 @@ export function LoopFilm({ film, fit = "cover", priority = false }) {
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
   const paused = useSyncExternalStore(subscribe, isPaused, () => false);
-  const id = film?.youtube;
+  const id = film?.youtube, clip = FILM_CLIPS[id];
   useEffect(() => {
     if (!id || window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return undefined;
     let observer;
@@ -79,7 +94,7 @@ export function LoopFilm({ film, fit = "cover", priority = false }) {
   }, [id, priority]);
   const ratio = film?.ratio || 16 / 9;
   return <span className={css.loop} data-fit={fit} ref={box} aria-hidden="true" style={{ "--ratio": ratio }}>
-    {id ? <img src={`https://i.ytimg.com/vi/${id}/hq2.jpg`} alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : film?.poster && <img src={film.poster} data-photo="" alt="" style={{ objectPosition: film.focal }} decoding="async" />}
-    {live && !paused && <iframe data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={() => window.setTimeout(() => setReady(true), 1800)} />}
+    {clip ? <img src={`/films/${clip}.jpg`} data-photo="" alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : id ? <img src={`https://i.ytimg.com/vi/${id}/hq2.jpg`} alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : film?.poster && <img src={film.poster} data-photo="" alt="" style={{ objectPosition: film.focal }} decoding="async" />}
+    {clip ? <Clip name={clip} playing={live && !paused} /> : live && !paused && <iframe data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={() => window.setTimeout(() => setReady(true), 1800)} />}
   </span>;
 }

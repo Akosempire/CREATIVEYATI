@@ -23,7 +23,7 @@ import { courseLength, courseStats, formatDuration, moduleDuration } from "@/lib
 import { formatPrice } from "@/lib/money/format";
 import { getYouTubeId } from "@/lib/youtube";
 import { TESTIMONIALS } from "@/lib/content/home";
-import { FILM_LINKS, LAURELS, SCREEN, SPINES } from "@/lib/content/academy-screen";
+import { FILM_CLIPS, FILM_LINKS, LAURELS, SCREEN, SPINES } from "@/lib/content/academy-screen";
 import { AUDIENCE, FAQS, HERO, INSTRUCTOR, MODULE_COPY, REASONS, REVIEWS, UPCOMING, courseIncludes } from "@/lib/content/academy";
 import css from "./academy.module.css";
 
@@ -89,7 +89,7 @@ export default async function AcademyPage() {
   const showreel = pickFilm(wide.find((film) => /showreel/i.test(film.title)) || wide[0] || films[0]);
   const heroFilm = pickFilm(wide.find((film) => /brand film|micro-drama|fashion/i.test(film.title)) || wide[0] || films[0]) || { poster: portrait, focal: "50% 24%" };
   // the stack that falls after the loading screen: the hero film opens, the rest are the other work
-  const still = (film) => ({ src: `https://i.ytimg.com/vi/${film.youtube}/hq2.jpg`, ratio: film.ratio });
+  const still = (film) => FILM_CLIPS[film.youtube] ? { src: `/films/${FILM_CLIPS[film.youtube]}.jpg`, photo: true } : ({ src: `https://i.ytimg.com/vi/${film.youtube}/hq2.jpg`, ratio: film.ratio });
   const stack = heroFilm.youtube ? [heroFilm, ...films.filter((film) => film.youtube && film.youtube !== heroFilm.youtube).slice(0, 6)].map(still) : [];
   const instructorFilm = getYouTubeId(FILM_LINKS.instructor || "");
   const spine = (title) => SPINES.find(([match]) => match.test(title))?.[1] || title;

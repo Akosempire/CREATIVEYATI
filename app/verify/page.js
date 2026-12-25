@@ -34,6 +34,6 @@ export default async function VerifyPage({ searchParams }) {
       </> : <p className="form-error">No certificate matches {serial}. Check the serial exactly as printed, including the year segment.</p>)}
       <div className="about-copy no-print"><p>A certificate confirms completion of a named course and the instruction time recorded against it. It is not an accreditation or a statement of professional mastery.</p></div>
     </article>
-    <PublicFooter site={site} socialLinks={socialLinks} />
+    <PublicFooter screen here="/verify" site={site} socialLinks={socialLinks} />
   </main>;
 }

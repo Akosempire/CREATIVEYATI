@@ -41,6 +41,7 @@ The academy is a dark screening room in the brand's own colour and type: black, 
 - Accessibility is checked to WCAG 2.2 AA. Keep: `#6fcba5` (not `#174c38`) for green text on black; the overlays on footage dark enough for white text over a white frame; `FilmSwitch`, the pause switch that only shows on keyboard focus (the owner wants it out of sight, wcag 2.2.2 wants it there); the 1.2px cap on the root size, which is what lets browser zoom double the text.
 - `PressButton` takes `swap`, the words it rolls to on hover (decorative, hidden from screen readers). Laurel digits are reels in `Laurels.jsx`; they spin when the page opens and again on hover.
 - `HOME_CLIPS` in `lib/content/home.js` gives a homepage card our own silent clip from `public/films` (webm + mp4) instead of the youtube preview.
+- `Components/PublicFooter.jsx` + `Components/site/site-foot.css` is the only footer: `screen` for the black academy version, otherwise white with a book-a-call line. The homepage, services and about pages end in their contact section instead.
 - Shared-link covers: `lib/content/share.js` (`shareCard()` sets openGraph and twitter together) and `public/share/*.jpg`, 1200x630, with the bottom left kept empty for the title x prints there.
 - Quotes and figures must be real: client quotes are labelled as clients, `REVIEWS` is for students.
 

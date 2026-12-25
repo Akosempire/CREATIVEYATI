@@ -29,6 +29,6 @@ export default async function VerifySerialPage({ params }) {
         </div>
       </> : <div className="empty-state"><p>No certificate matches {serial}.</p><p>Check the serial exactly as printed, including the year segment.</p><Link className="button" href="/verify">Check another serial</Link></div>}
     </article>
-    <PublicFooter site={site} socialLinks={socialLinks} />
+    <PublicFooter screen site={site} socialLinks={socialLinks} />
   </main>;
 }

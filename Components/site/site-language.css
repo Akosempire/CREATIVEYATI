@@ -111,17 +111,6 @@ body:has(.sl-nav) .avc-marquee-group { color: var(--k-ink-80); font-size: 14px; 
 body:has(.sl-nav) .avc-marquee-control { border: 1px solid var(--k-line); border-radius: 8px; background: #fff; color: var(--k-ink); box-shadow: 0 0 16px 10px var(--k-paper-2); }
 body:has(.sl-nav) .pwa-install { background: transparent; color: var(--k-ink-60); }
 
-/* ---------- footer: hatch, one line, book a call ---------- */
-body:has(.sl-nav) .sl-footer { display: block; margin: 0; padding: 0; border: 0; background: #fff; color: var(--k-ink); font-family: var(--k-sans); min-height: 0; }
-.sl-footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 48px); }
-body:has(.sl-nav) .sl-footer .sl-footer-row p { max-width: 20em; margin: 0; color: var(--k-ink); font-size: clamp(26px, 3vw, 40px); line-height: 1.08; letter-spacing: -.055em; }
-body:has(.sl-nav) .sl-footer .sl-footer-row p span { color: var(--k-ink-60); }
-.sl-footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px clamp(20px, 4vw, 48px) 28px; border-top: 1px solid var(--k-line); color: var(--k-ink-60); font-size: 13px; }
-.sl-footer-base nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-body:has(.sl-nav) .sl-footer-base a { color: var(--k-ink-60); text-decoration: none; }
-body:has(.sl-nav) .sl-footer-base a:hover { color: var(--k-ink); }
-body:has(.sl-nav) .sl-footer .bk { color: #fff; }
-
 /* ---------- showcase stills (academy hero) ---------- */
 .sc-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0; }
 .sc-play { position: absolute; z-index: 3; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--k-accent); color: #fff; font: 600 13px var(--k-ui); cursor: pointer; transition: background-color .25s; }

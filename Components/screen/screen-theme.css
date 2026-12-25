@@ -28,7 +28,6 @@ body:has(.sl-screen.sl-screen.sl-screen) .public-page .checkout-choice-check { b
 body:has(.sl-screen.sl-screen.sl-screen) .public-page .progress-track { background: #ffffff33 !important; }
 body:has(.sl-screen.sl-screen.sl-screen) .public-page .progress-track i { background: var(--s-lit); }
 body:has(.sl-screen) .k-hatch { display: none; }
-body:has(.sl-screen) .sl-footer { border-top: 1px solid var(--s-line) !important; }
 
 /* ---- buttons and chips ----
    the same 3D button as the academy page: a lit face standing on its own edge */

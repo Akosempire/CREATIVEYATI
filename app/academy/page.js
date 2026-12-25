@@ -10,6 +10,7 @@ import NameCertificate from "@/Components/screen/NameCertificate";
 import PressButton from "@/Components/screen/PressButton";
 import PriceStage from "@/Components/screen/PriceStage";
 import RevealText from "@/Components/screen/RevealText";
+import PublicFooter from "@/Components/PublicFooter";
 import StackOpening from "@/Components/site/StackOpening";
 import ScreenMotion from "@/Components/screen/ScreenMotion";
 import ScreenNav from "@/Components/screen/ScreenNav";
@@ -197,9 +198,6 @@ export default async function AcademyPage() {
         <p>Need a video for your brand instead? <a href={booking} {...(booking.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>Book a call</a></p></div>
     </section>
 
-    <footer className={css.footer}>
-      <p>{SCREEN.brand}</p>
-      <div><span>© {new Date().getFullYear()} {site.creatorName || "Idayat Ibrahim"}</span><nav aria-label="Footer"><Link href="/">Idayat’s work</Link><Link href="/courses">Courses</Link><Link href="/verify">Verify a certificate</Link><Link href={user ? "/learn" : "/login"}>{user ? "My learning" : "Log in"}</Link></nav><span>{SCREEN.tagline}</span></div>
-    </footer>
+    <PublicFooter screen site={site} signedIn={Boolean(user)} here="/academy" />
   </main>;
 }

@@ -134,8 +134,7 @@ export default async function AcademyPage() {
     </section>
 
     <section id="work">
-      <h2>{SCREEN.clients}</h2>
-      <ClientFilms slides={clientSlides(films, showreel)} label="What clients say, with their films" />
+      <ClientFilms title={SCREEN.clients} slides={clientSlides(films, showreel)} />
     </section>
 
     {course && <section id="courses">

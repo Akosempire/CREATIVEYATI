@@ -65,16 +65,24 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .glideGroup li { display: flex; align-items: center; min-height: 96rem; border-bottom: 1px solid var(--line); font-size: 32rem; font-weight: 500; letter-spacing: -.035em; line-height: 1.05; }
 .glideGroup li:first-child { border-top: 1px solid var(--line); }
 
-/* ---- clients and their films ---- */
-.clients { margin-top: 64rem; }
-.client { display: flex; align-items: center; justify-content: center; gap: 72rem; min-height: min(74svh, 700rem); }
-.clientFilm { position: relative; flex: 0 0 auto; height: min(74svh, 700rem); overflow: hidden; border-radius: 22rem; background: #0b1511; box-shadow: 0 0 0 1px #ffffff24, 0 50rem 110rem -40rem #174c38; }
-.client:not([data-portrait]) .clientFilm { width: min(56vw, 800rem); height: auto; }
-.client figure { flex: 0 1 520rem; }
-.client blockquote { font-size: 40rem; font-weight: 400; letter-spacing: -.04em; line-height: 1.08; text-wrap: balance; }
-.client figcaption { margin-top: 30rem; font-size: 20rem; font-weight: 600; }
-.client figcaption span { display: block; margin-top: 3rem; color: var(--dim); font-size: 16rem; font-weight: 400; }
-.clientNav { display: flex; justify-content: center; align-items: center; gap: 14rem; margin-top: 44rem; }
+/* ---- clients and their films ----
+   heading and names on the left, one film on the right, all in one screen */
+.clients { display: grid; grid-template: "title film" auto "list film" 1fr / minmax(0, 560rem) minmax(0, 1fr); gap: 44rem 80rem; max-width: 1240rem; margin: 0 auto; }
+.clients h2 { grid-area: title; margin: 76rem 0 0; text-align: left; }
+.clientList { grid-area: list; }
+.clientList li { border-top: 1px solid var(--line); }
+.clientList li:last-child { border-bottom: 1px solid var(--line); }
+.clientList h3 { font: inherit; }
+.clientList button[aria-expanded] { display: flex; justify-content: space-between; align-items: baseline; gap: 20rem; width: 100%; padding: 22rem 0; border: 0; background: none; color: var(--dim); font: 500 25rem/1.2 "Geist Brand", system-ui, sans-serif; letter-spacing: -.03em; text-align: left; cursor: pointer; transition: color .25s; }
+.clientList button[aria-expanded] span { flex: none; font-size: 15rem; font-weight: 400; letter-spacing: 0; }
+.clientList button[aria-expanded]:hover, .clientList [data-open] button[aria-expanded] { color: #fff; }
+.clientWords { overflow: hidden; }
+.clientWords blockquote { max-width: 500rem; padding: 2rem 0 24rem; font-size: 30rem; letter-spacing: -.035em; line-height: 1.2; text-wrap: pretty; }
+.clientWords > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12rem 18rem; padding: 3rem 3rem 32rem; }
+.clientWords small { color: var(--dim); font-size: 15rem; }
+.clientStage { position: relative; grid-area: film; height: min(80svh, 720rem); }
+.clientFilm { position: absolute; inset: 0; width: 100%; height: auto; margin: auto; overflow: hidden; border-radius: 20px; background: #0b1511; }
+.clientFilm[data-portrait] { width: auto; height: 100%; margin-right: 0; }
 .others { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24rem; margin-top: 60rem; }
 .others article { display: flex; flex-direction: column; align-items: flex-start; gap: 16rem; padding: 36rem; border: 1px solid var(--line); border-radius: 18rem; }
 .others h3 { font-size: 30rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
@@ -170,7 +178,7 @@ html:has(.page) :global(.pwa-install) { display: none; }
 @media (max-width: 1099px) {
   html:has(.page) { font-size: min(calc(100vw / 700), 1.2px); }
   .others, .rows, .page > .teacher, .reasons dl > div, .soon { grid-template-columns: minmax(0, 1fr); }
-  .client { gap: 40rem; }
+  .clients { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30rem 36rem; } .clients h2 { margin-top: 0; }
   .page > .teacher { padding-inline: 0; } .teacher > div:last-child { padding: 30rem 24rem 0; }
   .glideGroup { padding-left: 260rem; } .band span { max-width: 210rem; }
   .reasons dl > div { gap: 10rem; }
@@ -179,9 +187,7 @@ html:has(.page) :global(.pwa-install) { display: none; }
   .page > .teacher { grid-template-columns: 1fr 1fr; align-items: center; } .teacherPhoto { height: 640rem; } .teacher > div:last-child { padding: 0 24rem 0 12rem; }
 }
 @media (max-width: 1099px) and (orientation: portrait) {
-  .client { flex-direction: column; min-height: 0; text-align: center; }
-  .client:not([data-portrait]) .clientFilm { width: 100%; }
-  .client figure { flex: none; }
+  .clients { grid-template: "title" auto "film" auto "list" auto / minmax(0, 1fr); } .clientStage { height: 560rem; }
 }
 @media (max-width: 600px) {
   html:has(.page) { font-size: calc(100vw / 390); }
@@ -198,10 +204,9 @@ html:has(.page) :global(.pwa-install) { display: none; }
   .band { padding-left: 18rem; } .band span { max-width: 96rem; font-size: 15rem; }
   .glideGroup { padding: 0 18rem 0 126rem; } .glideGroup + .glideGroup { margin-top: 64rem; }
   .glideGroup li { min-height: 76rem; font-size: 22rem; }
-  .clients { margin-top: 40rem; } .client { flex-direction: column; gap: 28rem; min-height: 0; text-align: center; }
-  .clientFilm { height: 500rem; border-radius: 18rem; } .client:not([data-portrait]) .clientFilm { width: 100%; }
-  .client figure { flex: none; } .client blockquote { font-size: 27rem; } .client figcaption { margin-top: 18rem; font-size: 18rem; }
-  .clientNav { flex-wrap: wrap; margin-top: 30rem; }
+  .clients { grid-template: "title" auto "film" auto "list" auto / minmax(0, 1fr); gap: 28rem; }
+  .clientStage { height: 460rem; }
+  .clientList button[aria-expanded] { padding: 18rem 0; font-size: 22rem; } .clientWords blockquote { padding-bottom: 20rem; font-size: 24rem; } .clientWords > div { padding-bottom: 26rem; }
   .syllabus h2 { margin-bottom: 38rem; } .syllabus summary { grid-template-columns: minmax(0, 1fr) auto; gap: 5rem 16rem; min-height: 0; padding: 19rem 0; }
   .syllabus h3 { font-size: 20rem; } .syllabus summary > span { grid-row: 2; font-size: 15rem; text-align: left; } .syllabus summary b { grid-area: 1 / 2 / span 2; }
   .syllabus li { gap: 18rem; font-size: 16rem; }
@@ -217,3 +222,9 @@ html:has(.page) :global(.pwa-install) { display: none; }
   .modalBox h2 { font-size: 31rem; } .options button { font-size: 19rem; min-height: 66rem; }
 }
 @media (prefers-reduced-motion: reduce) { .page *, .page details::details-content, .modal, .modal * { transition: none !important; animation: none !important; } }
+/* stacked: the film fills its place whatever its shape, so the names under it never jump */
+@media (max-width: 600px), (max-width: 1099px) and (orientation: portrait) {
+  .clientFilm[data-portrait] { margin-right: auto; }
+  .clientFilm:not([data-portrait]) { height: 100%; aspect-ratio: auto !important; }
+  .clientFilm:not([data-portrait]) .loop img { transform: scale(1.36); }
+}

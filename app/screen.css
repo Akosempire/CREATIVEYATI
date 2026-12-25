@@ -32,3 +32,7 @@ html[data-no-loader] .site-loader { display: none; }
 .stack-slot { flex: none; width: calc(var(--card-h) * 16 / 9); height: var(--card-h); }
 .stack-card { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; background: #0b1511; will-change: transform; }
 .stack-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.stack-card { container-type: size; position: relative; }
+.stack-card img[data-tall] { position: absolute; top: 50%; left: 50%; width: auto; max-width: none; height: max(101cqh, calc(101cqw / var(--ratio))); aspect-ratio: 4 / 3; translate: -50% -50%; }
+.on-tall { display: none !important; }
+@media (max-width: 1099px) and (orientation: portrait) { .on-tall { display: block !important; } .on-wide { display: none !important; } }

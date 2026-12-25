@@ -72,14 +72,34 @@ function Clip({ name, playing }) {
   </video>;
 }
 
+// a youtube film as a background. muted embeds switch their own captions on, and
+// no url setting stops it, so the player is asked to drop them once it is up.
+function Tube({ id }) {
+  const frame = useRef(null);
+  const [ready, setReady] = useState(false);
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
+  function quiet() {
+    const say = (message) => frame.current?.contentWindow?.postMessage(JSON.stringify(message), "https://www.youtube-nocookie.com");
+    say({ event: "listening", id, channel: "widget" });
+    ["captions", "cc"].forEach((name) => say({ event: "command", func: "unloadModule", args: [name] }));
+  }
+  function begin() {
+    timers.current.forEach(window.clearTimeout);
+    timers.current = [...[0, 400, 1000, 1700, 3000, 5000].map((ms) => window.setTimeout(quiet, ms)), window.setTimeout(() => setReady(true), 1800)];
+  }
+  return <iframe ref={frame} data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={begin} />;
+}
+
 // ---- silent looping film ----
 // plays the film itself, on phones too. until it starts, a real frame from the
 // video stands in (youtube makes hq2.jpg from the footage), never the cover art.
 // fit: "cover" fills any shape; "own" is for a box already in the film's shape.
-export function LoopFilm({ film, fit = "cover", priority = false }) {
+// hold: show the still only. sharp: swap in the hd still when youtube has one.
+export function LoopFilm({ film, fit = "cover", priority = false, hold = false, sharp = false }) {
   const box = useRef(null);
   const [live, setLive] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [hd, setHd] = useState("");
   const paused = useSyncExternalStore(subscribe, isPaused, () => false);
   const id = film?.youtube, clip = FILM_CLIPS[id];
   useEffect(() => {
@@ -87,14 +107,21 @@ export function LoopFilm({ film, fit = "cover", priority = false }) {
     let observer;
     // the hero film starts while the stack is still falling, so it is moving when it opens
     const cancel = (priority ? whenCounted : whenRevealed)(() => {
-      observer = new IntersectionObserver(([entry]) => { setLive(entry.isIntersecting); if (!entry.isIntersecting) setReady(false); }, { rootMargin: "10%" });
+      observer = new IntersectionObserver(([entry]) => { setLive(entry.isIntersecting); }, { rootMargin: "10%" });
       if (box.current) observer.observe(box.current);
     });
     return () => { cancel(); observer?.disconnect(); };
   }, [id, priority]);
-  const ratio = film?.ratio || 16 / 9;
+  useEffect(() => {
+    if (!sharp || !id || clip) return undefined;
+    const image = new Image(), url = `https://i.ytimg.com/vi/${id}/maxres2.jpg`;
+    // a missing still comes back as a tiny grey picture, not an error
+    const cancel = whenRevealed(() => { image.onload = () => { if (image.naturalWidth > 480) setHd(url); }; image.src = url; });
+    return () => { cancel(); image.onload = null; };
+  }, [sharp, id, clip]);
+  const ratio = film?.ratio || 16 / 9, on = live && !paused && !hold;
   return <span className={css.loop} data-fit={fit} ref={box} aria-hidden="true" style={{ "--ratio": ratio }}>
-    {clip ? <img src={`/films/${clip}.jpg`} data-photo="" alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : id ? <img src={`https://i.ytimg.com/vi/${id}/hq2.jpg`} alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : film?.poster && <img src={film.poster} data-photo="" alt="" style={{ objectPosition: film.focal }} decoding="async" />}
-    {clip ? <Clip name={clip} playing={live && !paused} /> : live && !paused && <iframe data-ready={ready || undefined} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0`} title="" tabIndex={-1} allow="autoplay; encrypted-media" onLoad={() => window.setTimeout(() => setReady(true), 1800)} />}
+    {clip ? <img src={`/films/${clip}.jpg`} data-photo="" alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : hd ? <img src={hd} data-photo={ratio < 1 ? undefined : ""} data-tall={ratio < 1 ? "hd" : undefined} alt="" decoding="async" /> : id ? <img src={`https://i.ytimg.com/vi/${id}/hq2.jpg`} data-tall={ratio < 1 || undefined} alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : film?.poster && <img src={film.poster} data-photo="" alt="" style={{ objectPosition: film.focal }} decoding="async" />}
+    {clip ? <Clip name={clip} playing={on} /> : on && <Tube id={id} />}
   </span>;
 }

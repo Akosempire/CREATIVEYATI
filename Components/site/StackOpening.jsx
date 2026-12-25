@@ -22,7 +22,10 @@ function deal(films) {
 }
 
 // a youtube still is 4:3 with bars, so it is enlarged until only film shows
-const zoom = (film) => film.photo ? 1 : film.ratio < 1.2 ? 1.36 / film.ratio : 1.36;
+// (a tall film sits in the middle of it, and is sized by the stylesheet)
+const isTall = (film) => !film.photo && film.ratio < 1;
+const zoom = (film) => (film.photo || isTall(film) ? 1 : 1.36);
+const Still = ({ film, only }) => <img src={film.src} alt="" decoding="async" className={only} data-tall={isTall(film) || undefined} style={{ "--ratio": film.ratio, objectPosition: film.focal, transform: zoom(film) === 1 ? undefined : `scale(${zoom(film)})` }} />;
 
 const played = new Set();
 const loaded = (img) => img.complete && img.naturalWidth > 0;
@@ -58,8 +61,9 @@ export default function StackOpening({ films, target, name }) {
 
       try {
         // moving between pages, the stills may still be on their way
-        const leadImage = lead.querySelector("img");
-        await Promise.race([Promise.all(cards.map((card) => card.querySelector("img").decode().catch(() => {}))), new Promise((done) => { window.setTimeout(done, 900); })]);
+        // the film that opens can be a different one on a phone; css shows the right one
+        const leadImage = [...lead.querySelectorAll("img")].find((img) => getComputedStyle(img).display !== "none");
+        await Promise.race([Promise.all([...root.querySelectorAll("img")].filter((img) => getComputedStyle(img).display !== "none").map((img) => img.decode().catch(() => {}))), new Promise((done) => { window.setTimeout(done, 900); })]);
         if (!alive || !loaded(leadImage)) { reveal(); end(); return; }
 
         // ---- they fall, the bottom one first ----
@@ -106,7 +110,7 @@ export default function StackOpening({ films, target, name }) {
     <span className="stack-black" data-black="" />
     <div className="stack-column">
       {deal(films).map((film, slot) => <span className="stack-slot" key={slot}><span className="stack-card" data-card="">
-        <img src={film.src} alt="" decoding="async" style={{ objectPosition: film.focal, transform: zoom(film) === 1 ? undefined : `scale(${zoom(film)})` }} />
+        {film.tall ? <><Still film={film} only="on-wide" /><Still film={film.tall} only="on-tall" /></> : <Still film={film} />}
       </span></span>)}
     </div>
   </div>;

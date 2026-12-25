@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useStill } from "@/lib/motion/still";
+import Read from "./Read";
 import PressButton from "./PressButton";
 import css from "@/app/academy/shelf.module.css";
 
@@ -39,7 +40,7 @@ export default function Bookshelf({ course, modules, upcoming, price, cta, more 
     <div className={css.label}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={picked} aria-live="polite" initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, y: -8, transition: { duration: 0.12 } }} transition={{ duration: 0.3 }}>
-          {book ? <><p>{book.kind}{book.note && `, ${book.note}`}</p><h3>{book.name}</h3><p>{book.body}</p></> : <><p>{course.note}</p><h3>{course.title}</h3><p>{course.body}</p></>}
+          {book ? <><p>{book.kind}{book.note && `, ${book.note}`}</p><h3><Read>{book.name}</Read></h3><p><Read>{book.body}</Read></p></> : <><p>{course.note}</p><h3><Read>{course.title}</Read></h3><p><Read>{course.body}</Read></p></>}
         </motion.div>
       </AnimatePresence>
       <div className={css.buy}>

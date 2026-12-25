@@ -57,3 +57,5 @@ body:has(.sl-screen) .fm-auth-logo { display: none !important; }
 body:has(.sl-screen) .fm-auth-frame, body:has(.sl-screen) .fm-auth-brand { visibility: hidden; }
 body:has(.sl-screen) .fm-auth-aside > div { margin-top: auto; }
 body:has(.sl-screen) .fm-auth-frame { display: none; }
+/* same scale as the academy page, whatever size each page had before */
+body:has(.sl-screen) .public-page.public-page h1 { font-size: clamp(27px, 2.9vw, 40px) !important; line-height: 1.08 !important; }

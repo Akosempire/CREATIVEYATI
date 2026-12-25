@@ -4,11 +4,11 @@
    until the screen is small, so browser zoom really makes the text bigger. */
 html:has(.page) { font-size: min(calc(100vw / 1440), 1.2px); scroll-padding-top: 90rem; background: #000; color-scheme: dark; }
 html:has(.page) :global(.pwa-install) { display: none; }
-.page { --brand: #174c38; --lit: #6fcba5; --tint: #0e2e22; --h2: 46rem; --dim: #ffffffb0; --line: #ffffff33; --label: "Kantumruy Brand", sans-serif; min-height: 100vh; overflow: clip; background: #000; color: #fff; font: 400 18rem/1.5 "Geist Brand", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.page { --brand: #174c38; --lit: #6fcba5; --tint: #0e2e22; --h2: 36rem; --dim: #ffffffb0; --line: #ffffff33; --label: "Kantumruy Brand", sans-serif; min-height: 100vh; overflow: clip; background: #000; color: #fff; font: 400 18rem/1.5 "Geist Brand", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .page :is(h1, h2, h3, p, ul, ol, dl, dd, dt, figure, blockquote), .modal :is(h2, p) { margin: 0; padding: 0; font-family: inherit; }
 .page :is(ul, ol) { list-style: none; }
 /* one heading size for every section */
-.page h2 { max-width: 760rem; margin-inline: auto; font-size: var(--h2); font-weight: 500; letter-spacing: -.045em; line-height: 1.04; text-align: center; text-wrap: balance; }
+.page h2 { max-width: 640rem; margin-inline: auto; font-size: var(--h2); font-weight: 500; letter-spacing: -.045em; line-height: 1.04; text-align: center; text-wrap: balance; }
 .page em { color: var(--lit); font-style: normal; }
 .page [id] { scroll-margin-top: 90rem; }
 .page a { color: inherit; }
@@ -23,6 +23,8 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .loop { position: absolute; inset: 0; overflow: hidden; container-type: size; background: #060d0a; }
 /* youtube's stills are 4:3 with bars around the picture, so they are zoomed past them */
 .loop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.36); }
+.loop img[data-tall] { top: 50%; left: 50%; width: auto; max-width: none; height: max(101cqh, calc(101cqw / var(--ratio))); aspect-ratio: 4 / 3; transform: none !important; translate: -50% -50%; }
+.loop img[data-tall="hd"] { aspect-ratio: 16 / 9; }
 .loop img[data-photo], .loop[data-fit="own"] img { transform: none; }
 .loop iframe { position: absolute; top: 50%; left: 50%; width: max(100cqw, calc(100cqh * var(--ratio))); height: max(100cqh, calc(100cqw / var(--ratio))); border: 0; opacity: 0; transform: translate(-50%, -50%) scale(1.18); transition: opacity .8s; pointer-events: none; }
 .loop[data-fit="own"] iframe { transform: translate(-50%, -50%) scale(1.02); }
@@ -33,12 +35,22 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .filmSwitch:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .modalBox h2:focus { outline: 0; }
 
+/* ---- text that lights up as it is read, see Read.jsx ---- */
+.page [data-read] { -webkit-text-fill-color: transparent; background: linear-gradient(90deg, currentColor calc(var(--p, 1) * 114% - 14%), #767676 calc(var(--p, 1) * 114%)); -webkit-background-clip: text; background-clip: text; }
+.page [data-read] em { -webkit-text-fill-color: currentColor; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print { .page [data-read] { -webkit-text-fill-color: currentColor; background: none; } }
+
+/* ---- a wide film on computers, a tall one on a phone held upright ---- */
+.onWide { display: contents; }
+.onTall { display: none; }
+@media (max-width: 1099px) and (orientation: portrait) { .onWide { display: none; } .onTall { display: contents; } .onTall .feature { width: 420rem; } }
+
 /* ---- hero ---- */
 .page > .hero { position: relative; display: grid; align-items: end; min-height: 100svh; padding: 110rem 24rem 56rem; isolation: isolate; }
 .hero .pair, .hero .laurels { justify-content: flex-start; }
-.hero > .loop, .final > .loop { z-index: -1; }
-.hero > .loop::after, .final > .loop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000000a8, #00000094 45%, #000 100%); }
-.hero h1 { margin: 0 0 20rem; font-size: 64rem; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
+.hero .loop, .final .loop { z-index: -1; }
+.hero .loop::after, .final .loop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000000a8, #00000094 45%, #000 100%); }
+.hero h1 { margin: 0 0 20rem; font-size: 50rem; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
 .hero .heroSub { max-width: 560rem; margin: 0 0 30rem; color: #ffffffd9; font-size: 18rem; line-height: 1.5; text-wrap: pretty; hyphens: manual; }
 .hero h1 > span { display: block; overflow: hidden; padding: .04em .06em .16em; margin: 0 0 -.16em -.11em; }
 .hero h1 > span > span { display: block; }
@@ -63,27 +75,33 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .glide[data-group="1"] .band span:first-child, .glide[data-group="2"] .band span:last-child { opacity: 1; transform: none; }
 .glideGroup { position: relative; z-index: 1; padding: 0 24rem 0 487rem; }
 .glideGroup + .glideGroup { margin-top: 96rem; }
-.glideGroup li { display: flex; align-items: center; min-height: 96rem; border-bottom: 1px solid var(--line); font-size: 32rem; font-weight: 500; letter-spacing: -.035em; line-height: 1.05; }
+.glideGroup li { display: flex; align-items: center; min-height: 96rem; border-bottom: 1px solid var(--line); font-size: 28rem; font-weight: 500; letter-spacing: -.035em; line-height: 1.05; }
 .glideGroup li:first-child { border-top: 1px solid var(--line); }
 
 /* ---- clients and their films ----
-   heading and names on the left, one film on the right, all in one screen */
-.clients { display: grid; grid-template: "title film" auto "list film" 1fr / minmax(0, 560rem) minmax(0, 1fr); gap: 44rem 80rem; max-width: 1240rem; margin: 0 auto; }
-.clients h2 { grid-area: title; margin: 76rem 0 0; text-align: left; }
+   names on the left, their films in a deck on the right, all in one screen */
+.clients { display: grid; grid-template: "title film" auto "list film" 1fr / minmax(0, 500rem) minmax(0, 1fr); gap: 40rem 60rem; max-width: 1240rem; margin: 0 auto; }
+.clients h2 { grid-area: title; margin: 56rem 0 0; text-align: left; }
 .clientList { grid-area: list; }
 .clientList li { border-top: 1px solid var(--line); }
 .clientList li:last-child { border-bottom: 1px solid var(--line); }
 .clientList h3 { font: inherit; }
 .clientList button[aria-expanded] { display: flex; justify-content: space-between; align-items: baseline; gap: 20rem; width: 100%; padding: 22rem 0; border: 0; background: none; color: var(--dim); font: 500 25rem/1.2 "Geist Brand", system-ui, sans-serif; letter-spacing: -.03em; text-align: left; cursor: pointer; transition: color .25s; }
-.clientList button[aria-expanded] span { flex: none; font-size: 15rem; font-weight: 400; letter-spacing: 0; }
+/* a plus that turns into a minus */
+.clientList i { position: relative; flex: none; align-self: center; width: 15rem; height: 15rem; }
+.clientList i::before, .clientList i::after { content: ""; position: absolute; inset: 0; width: 100%; height: 2px; margin: auto; background: currentColor; transition: transform .35s; }
+.clientList i::after { transform: rotate(90deg); }
+.clientList [data-open] i::after { transform: none; }
 .clientList button[aria-expanded]:hover, .clientList [data-open] button[aria-expanded] { color: #fff; }
 .clientWords { overflow: hidden; }
-.clientWords blockquote { max-width: 500rem; padding: 2rem 0 24rem; font-size: 30rem; letter-spacing: -.035em; line-height: 1.2; text-wrap: pretty; }
+.clientWords blockquote { max-width: 500rem; padding: 2rem 0 26rem; font-size: 28rem; letter-spacing: -.035em; line-height: 1.2; text-wrap: pretty; }
 .clientWords > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12rem 18rem; padding: 3rem 3rem 32rem; }
 .clientWords small { color: var(--dim); font-size: 15rem; }
-.clientStage { position: relative; grid-area: film; height: min(80svh, 720rem); }
-.clientFilm { position: absolute; inset: 0; width: 100%; height: auto; margin: auto; overflow: hidden; border-radius: 20px; background: #0b1511; }
-.clientFilm[data-portrait] { width: auto; height: 100%; margin-right: 0; }
+.clientDeck { position: relative; grid-area: film; display: grid; place-items: center; height: min(82svh, 700rem); }
+.clientCard { position: absolute; height: 100%; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 22px; background: #0b1511; box-shadow: 0 30px 70px #000000b3; cursor: pointer; user-select: none; }
+.clientCard img { pointer-events: none; -webkit-user-drag: none; }
+.clientCard::after { content: ""; position: absolute; inset: 0; border: 1px solid #ffffff24; border-radius: inherit; pointer-events: none; }
+.clientShade { position: absolute; inset: 0; background: #000; pointer-events: none; }
 .others { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24rem; margin-top: 60rem; }
 .others article { display: flex; flex-direction: column; align-items: flex-start; gap: 16rem; padding: 36rem; border: 1px solid var(--line); border-radius: 18rem; }
 .others h3 { font-size: 30rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
@@ -116,7 +134,7 @@ html:has(.page) :global(.pwa-install) { display: none; }
 /* ---- start point + featured film ---- */
 .finder > .pair { margin-top: 40rem; }
 .feature { --mark: 34rem; position: relative; width: 1125rem; max-width: 100%; margin: 90rem auto 0; padding: 14rem; background: linear-gradient(#fff, #fff) 0 0, linear-gradient(#fff, #fff) 0 0, linear-gradient(#fff, #fff) 100% 0, linear-gradient(#fff, #fff) 100% 0, linear-gradient(#fff, #fff) 0 100%, linear-gradient(#fff, #fff) 0 100%, linear-gradient(#fff, #fff) 100% 100%, linear-gradient(#fff, #fff) 100% 100%; background-repeat: no-repeat; background-size: var(--mark) 2px, 2px var(--mark), var(--mark) 2px, 2px var(--mark), var(--mark) 2px, 2px var(--mark), var(--mark) 2px, 2px var(--mark); }
-.feature > div { position: relative; aspect-ratio: 16 / 9; }
+.feature > div { position: relative; aspect-ratio: var(--shape, 1.7778); }
 .play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; border: 0; background: none; color: #fff; cursor: pointer; }
 .play svg { width: 104rem; height: 104rem; padding: 34rem 30rem 34rem 38rem; box-sizing: border-box; border-radius: 50%; background: #000000a6; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: background-color .25s, color .25s; }
 .play:focus-visible { outline-offset: -8px !important; }
@@ -138,6 +156,14 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .reasons dt { font-size: 25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
 .reasons dd { max-width: 580rem; color: var(--dim); }
 
+/* ---- one of her films, edge to edge ---- */
+.page > .strip { position: relative; display: grid; align-items: end; height: min(100svh, 56.25vw); padding: 0 24rem 34rem; isolation: isolate; }
+.strip .loop { z-index: -1; }
+.strip .loop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000 0, #0000 18%, #0000 52%, #000000d9 100%); }
+.credit { display: flex; align-items: end; justify-content: space-between; gap: 20rem; }
+.credit p { color: #ffffffe0; font-size: 16rem; }
+.credit b { display: block; margin-top: 2rem; color: #fff; font-size: 23rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+
 /* ---- certificate, pricing ---- */
 .certificate, .pricing { text-align: center; }
 .soon { display: grid; grid-template-columns: 1fr 1fr; gap: 0 64rem; width: 1180rem; max-width: 100%; margin: 56rem auto 0 !important; text-align: left; }
@@ -148,7 +174,7 @@ html:has(.page) :global(.pwa-install) { display: none; }
 
 /* ---- ticker, questions ---- */
 .ticker { overflow: hidden; padding: 20rem 0; border-block: 1px solid var(--line); }
-.ticker p { display: flex; gap: 60rem; width: max-content; color: var(--lit); font-size: 40rem; font-weight: 600; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
+.ticker p { display: flex; gap: 60rem; width: max-content; color: var(--lit); font-size: 32rem; font-weight: 600; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
 .faq > div { width: 922rem; max-width: 100%; margin: 80rem auto 0; }
 .faq summary { grid-template-columns: 1fr auto; min-height: 74rem; font-size: 21rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; }
 .faq details p { max-width: 720rem; padding-bottom: 32rem; color: var(--dim); }
@@ -169,7 +195,7 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .modalFilm iframe[style*="1.7"] { width: min(1180rem, 100%, calc((100svh - 170rem) * 1.7778)); height: auto; }
 .modalBox { width: 760rem; max-width: 100%; }
 .modalBox .label { color: #6fcba5; }
-.modalBox h2 { margin: 16rem 0 30rem; font-size: 42rem; font-weight: 500; letter-spacing: -.04em; line-height: .96; }
+.modalBox h2 { margin: 16rem 0 30rem; font-size: 34rem; font-weight: 500; letter-spacing: -.04em; line-height: .96; }
 .modalBox div > p:not(.label) { color: #ffffffc7; margin-bottom: 34rem; }
 .options button { display: flex; justify-content: space-between; align-items: center; gap: 20rem; width: 100%; min-height: 80rem; padding: 0; border: 0; border-top: 1px solid #ffffff40; background: none; color: #fff; font: 500 28rem/1.15 "Geist Brand", sans-serif; letter-spacing: -.02em; text-align: left; cursor: pointer; transition: color .2s, padding .3s; }
 .options button:last-child { border-bottom: 1px solid #ffffff40; }
@@ -178,8 +204,9 @@ html:has(.page) :global(.pwa-install) { display: none; }
 /* ---- tablet and phone: same design, own scale ---- */
 @media (max-width: 1099px) {
   html:has(.page) { font-size: min(calc(100vw / 700), 1.2px); }
+  .page { --h2: 30rem; } .hero h1 { font-size: 41rem; }
   .others, .rows, .page > .teacher, .reasons dl > div, .soon { grid-template-columns: minmax(0, 1fr); }
-  .clients { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30rem 36rem; } .clients h2 { margin-top: 0; }
+  .clients { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30rem 54rem; } .clientDeck { height: min(74svh, 410rem); align-self: center; } .clients h2 { margin-top: 0; }
   .page > .teacher { padding-inline: 0; } .teacher > div:last-child { padding: 30rem 24rem 0; }
   .glideGroup { padding-left: 260rem; } .band span { max-width: 210rem; }
   .reasons dl > div { gap: 10rem; }
@@ -188,16 +215,17 @@ html:has(.page) :global(.pwa-install) { display: none; }
   .page > .teacher { grid-template-columns: 1fr 1fr; align-items: center; } .teacherPhoto { height: 640rem; } .teacher > div:last-child { padding: 0 24rem 0 12rem; }
 }
 @media (max-width: 1099px) and (orientation: portrait) {
-  .clients { grid-template: "title" auto "film" auto "list" auto / minmax(0, 1fr); } .clientStage { height: 560rem; }
+  .page > .strip { height: min(92svh, 177.7vw); }
+  .clients { grid-template: "title" auto "film" auto "list" auto / minmax(0, 1fr); } .clientDeck { height: 580rem; }
 }
 @media (max-width: 600px) {
   html:has(.page) { font-size: calc(100vw / 390); }
-  .page { --h2: 33rem; font-size: 17rem; }
+  .page { --h2: 27rem; font-size: 17rem; }
   .page > section { padding: 76rem 18rem; }
   .pair { flex-direction: column; } .pair > * { width: 100%; }
   .page > .hero { padding: 90rem 18rem 34rem; }
   .hero .heroSub { margin-bottom: 24rem; font-size: 16rem; }
-  .hero h1 { margin: 0 0 16rem; font-size: 42rem; text-wrap: balance; }
+  .hero h1 { margin: 0 0 16rem; font-size: 34rem; text-wrap: balance; }
   .laurels { flex-wrap: nowrap; justify-content: space-between; gap: 4rem; margin-top: 28rem !important; }
   .laurels li { gap: 2rem; } .laurels svg { width: 14rem; height: 38rem; } .laurels p { max-width: 82rem; font-size: 12.5rem; } .laurels strong { font-size: 18rem; }
   .lede, .teacher p { font-size: 19rem; }
@@ -206,12 +234,13 @@ html:has(.page) :global(.pwa-install) { display: none; }
   .glideGroup { padding: 0 18rem 0 126rem; } .glideGroup + .glideGroup { margin-top: 64rem; }
   .glideGroup li { min-height: 76rem; font-size: 22rem; }
   .clients { grid-template: "title" auto "film" auto "list" auto / minmax(0, 1fr); gap: 28rem; }
-  .clientStage { height: 460rem; }
-  .clientList button[aria-expanded] { padding: 18rem 0; font-size: 22rem; } .clientWords blockquote { padding-bottom: 20rem; font-size: 24rem; } .clientWords > div { padding-bottom: 26rem; }
+  .clientDeck { height: 470rem; margin-inline: -18rem; overflow-x: clip; }
+  .clientList button[aria-expanded] { padding: 18rem 0; font-size: 22rem; } .clientWords blockquote { padding-bottom: 20rem; font-size: 22rem; } .clientWords > div { padding-bottom: 26rem; }
   .syllabus h2 { margin-bottom: 38rem; } .syllabus summary { grid-template-columns: minmax(0, 1fr) auto; gap: 5rem 16rem; min-height: 0; padding: 19rem 0; }
   .syllabus h3 { font-size: 20rem; } .syllabus summary > span { grid-row: 2; font-size: 15rem; text-align: left; } .syllabus summary b { grid-area: 1 / 2 / span 2; }
   .syllabus li { gap: 18rem; font-size: 16rem; }
   .feature { --mark: 22rem; margin-top: 50rem; padding: 8rem; } .play svg { width: 72rem; height: 72rem; padding: 23rem 20rem 23rem 26rem; }
+  .onTall .feature { width: 300rem; } .page > .strip { padding: 0 18rem 24rem; } .credit { flex-direction: column; align-items: flex-start; } .credit b { font-size: 20rem; }
   .rows { margin-top: 64rem; } .rows h3, .reasons dt { font-size: 21rem; } .rows li { font-size: 18rem; }
   .teacherPhoto { height: 470rem; } .teacher > div:last-child { padding-inline: 18rem; }
   .reasons dl { margin-top: 44rem; }
@@ -220,12 +249,6 @@ html:has(.page) :global(.pwa-install) { display: none; }
   .faq > div { margin-top: 40rem; } .faq summary { min-height: 66rem; font-size: 19rem; }
   .final > div, .final > div > a { width: 100%; }
   .modal { padding: 80rem 18rem 24rem; } .modal .modalClose { top: 14rem; right: 18rem; }
-  .modalBox h2 { font-size: 31rem; } .options button { font-size: 19rem; min-height: 66rem; }
+  .modalBox h2 { font-size: 26rem; } .options button { font-size: 19rem; min-height: 66rem; }
 }
 @media (prefers-reduced-motion: reduce) { .page *, .page details::details-content, .modal, .modal * { transition: none !important; animation: none !important; } }
-/* stacked: the film fills its place whatever its shape, so the names under it never jump */
-@media (max-width: 600px), (max-width: 1099px) and (orientation: portrait) {
-  .clientFilm[data-portrait] { margin-right: auto; }
-  .clientFilm:not([data-portrait]) { height: 100%; aspect-ratio: auto !important; }
-  .clientFilm:not([data-portrait]) .loop img { transform: scale(1.36); }
-}

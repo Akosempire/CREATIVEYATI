@@ -9,7 +9,7 @@ import Laurels from "@/Components/screen/Laurels";
 import NameCertificate from "@/Components/screen/NameCertificate";
 import PressButton from "@/Components/screen/PressButton";
 import PriceStage from "@/Components/screen/PriceStage";
-import RevealText from "@/Components/screen/RevealText";
+import Read from "@/Components/screen/Read";
 import PublicFooter from "@/Components/PublicFooter";
 import StackOpening from "@/Components/site/StackOpening";
 import ScreenMotion from "@/Components/screen/ScreenMotion";
@@ -59,6 +59,12 @@ function clientSlides(films, showreel) {
 }
 const pickFilm = (film) => film && { title: film.title, youtube: film.youtube, ratio: film.ratio, poster: film.poster, focal: film.focal };
 
+// both are on the page and css shows one, so there is no wrong film for a moment;
+// the hidden one never comes into view, so it never loads its video.
+function BothFilms({ wide, tall, priority }) {
+  return tall ? <><span className={css.onWide}><LoopFilm film={wide} priority={priority} sharp /></span><span className={css.onTall}><LoopFilm film={tall} priority={priority} sharp /></span></> : <LoopFilm film={wide} priority={priority} sharp />;
+}
+
 export default async function AcademyPage() {
   const [site, socials, courses, user, films, students] = await Promise.all([getSiteContent(), getPublicSocialLinks(), getPublishedCourses(), getStudentUser(), getShowcase(), countStudents()]);
   const listed = courses.find((item) => item.featured) || courses[0];
@@ -88,9 +94,25 @@ export default async function AcademyPage() {
   const wide = films.filter((film) => film.ratio > 1.4 && film.youtube);
   const showreel = pickFilm(wide.find((film) => /showreel/i.test(film.title)) || wide[0] || films[0]);
   const heroFilm = pickFilm(wide.find((film) => /brand film|micro-drama|fashion/i.test(film.title)) || wide[0] || films[0]) || { poster: portrait, focal: "50% 24%" };
+  // her work through the page: a wide film on computers, a tall one on phones held
+  // upright. never the same film twice, and tall falls back to the wide one.
+  const shown = new Set([heroFilm.youtube, showreel?.youtube]);
+  const clientFilms = TESTIMONIALS.map((item) => item.name.toLowerCase());
+  const spare = films.filter((film) => film.youtube && !clientFilms.some((name) => film.title.toLowerCase().includes(name)));
+  const next = (tall, taste) => {
+    const free = spare.filter((film) => !shown.has(film.youtube) && (tall ? film.ratio < 0.8 : film.ratio > 1.4));
+    const found = free.find((film) => taste.test(film.title)) || free[0];
+    if (found) shown.add(found.youtube);
+    return pickFilm(found);
+  };
+  // the opening and the close have words over them, so they get the quiet, cinematic films first
+  const heroTall = next(true, /nike|sneaker|fashion|workwear|zaron|gloss/i), finalTall = next(true, /nike|sneaker|fashion|workwear|zaron|gloss|kitchen/i);
+  const reelTall = next(true, /drama|story|kitchen|commercial/i), stripTall = next(true, /drama|story|commercial|ugc/i);
+  const stripWide = next(false, /drama|story|commercial|kitchen/i);
   // the stack that falls after the loading screen: the hero film opens, the rest are the other work
   const still = (film) => FILM_CLIPS[film.youtube] ? { src: `/films/${FILM_CLIPS[film.youtube]}.jpg`, photo: true } : ({ src: `https://i.ytimg.com/vi/${film.youtube}/hq2.jpg`, ratio: film.ratio });
   const stack = heroFilm.youtube ? [heroFilm, ...films.filter((film) => film.youtube && film.youtube !== heroFilm.youtube).slice(0, 6)].map(still) : [];
+  if (stack.length && heroTall) stack[0].tall = still(heroTall);
   const instructorFilm = getYouTubeId(FILM_LINKS.instructor || "");
   const spine = (title) => SPINES.find(([match]) => match.test(title))?.[1] || title;
   const moduleCopy = (module) => MODULE_COPY.find((item) => item.match.test(module.title))?.body || module.description;
@@ -111,10 +133,10 @@ export default async function AcademyPage() {
 
     <StackOpening name="academy" films={stack} target="[data-opens]" />
     <section className={css.hero} data-opens="">
-      <LoopFilm film={heroFilm} priority />
+      <BothFilms wide={heroFilm} tall={heroTall} priority />
       <div>
         <h1 data-m="hero" aria-label={SCREEN.hero.join(" ")}>{SCREEN.hero.map((line) => <span key={line} aria-hidden="true"><span>{line}</span></span>)}</h1>
-        <p className={css.heroSub} data-m="hero-after">{SCREEN.heroSub}</p>
+        <p className={css.heroSub} data-m="hero-after"><Read timed>{SCREEN.heroSub}</Read></p>
         <div className={css.pair} data-m="hero-after"><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton><FilmButton film={showreel} swap="See Idayat’s work">Watch the showreel</FilmButton></div>
         <Laurels items={laurels} />
       </div>
@@ -122,13 +144,13 @@ export default async function AcademyPage() {
     </section>
 
     <section className={css.glide} data-m="glide" data-group="1">
-      <h2>{SCREEN.glide.title[0]} <em>{SCREEN.glide.title[1]}</em></h2>
-      <RevealText className={css.lede}>{HERO.body}</RevealText>
+      <h2><Read>{SCREEN.glide.title[0]} <em>{SCREEN.glide.title[1]}</em></Read></h2>
+      <p className={css.lede}><Read>{HERO.body}</Read></p>
       <div className={css.glideBody}>
         <div className={css.band} aria-hidden="true">{SCREEN.glide.groups.map((group) => <span key={group.label}>{group.label}</span>)}</div>
         {SCREEN.glide.groups.map((group, index) => <div className={css.glideGroup} key={group.label} data-m={index ? "glide-second" : undefined}>
           <h3 className={css.srOnly}>{group.label}</h3>
-          <ul>{group.lines.map((line) => <li key={line}>{line}</li>)}</ul>
+          <ul>{group.lines.map((line) => <li key={line}><Read>{line}</Read></li>)}</ul>
         </div>)}
       </div>
     </section>
@@ -138,7 +160,7 @@ export default async function AcademyPage() {
     </section>
 
     {course && <section id="courses">
-      <h2>{SCREEN.shelf}</h2>
+      <h2><Read>{SCREEN.shelf}</Read></h2>
       <Bookshelf course={{ title: course.title, cover: course.coverImageUrl, focal: `${course.coverFocalX}% ${course.coverFocalY}%`, body: course.shortDescription || HERO.body, note: `The whole course${stats.lessonCount ? `, ${stats.lessonCount} lessons` : ""}` }}
         modules={modules.map((module) => ({ id: module.id, title: module.title, short: spine(module.title), note: moduleNote(module), body: moduleCopy(module) }))}
         upcoming={UPCOMING.map(({ title, short, body }) => ({ title, short, body }))} price={priceLabel} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} more={`/courses/${course.slug}`} />
@@ -146,53 +168,58 @@ export default async function AcademyPage() {
     </section>}
 
     {modules.length > 0 && <section className={css.syllabus} id="curriculum">
-      <h2>{SCREEN.syllabus}</h2>
+      <h2><Read>{SCREEN.syllabus}</Read></h2>
       {modules.map((module, index) => <details key={module.id} open={index === 0}>
-        <summary><h3>{module.title}</h3><span>{moduleNote(module)}</span><b aria-hidden="true" /></summary>
-        <div><p>{moduleCopy(module)}</p>
-          <ol>{module.lessons.map((lesson) => <li key={lesson.id}>{lesson.isPreview ? <Link href={`/courses/${course.slug}/preview/${lesson.id}`}>{lesson.title}</Link> : <span>{lesson.title}</span>}<span>{lesson.isPreview ? "Watch free" : formatDuration(lesson.durationSeconds)}</span></li>)}</ol>
+        <summary><h3><Read>{module.title}</Read></h3><span>{moduleNote(module)}</span><b aria-hidden="true" /></summary>
+        <div><p><Read>{moduleCopy(module)}</Read></p>
+          <ol>{module.lessons.map((lesson) => <li key={lesson.id}>{lesson.isPreview ? <Link href={`/courses/${course.slug}/preview/${lesson.id}`}>{lesson.title}</Link> : <span><Read>{lesson.title}</Read></span>}<span>{lesson.isPreview ? "Watch free" : formatDuration(lesson.durationSeconds)}</span></li>)}</ol>
         </div>
       </details>)}
     </section>}
 
     <section className={css.finder}>
-      <h2>{SCREEN.finder}</h2>
+      <h2><Read>{SCREEN.finder}</Read></h2>
       <div className={css.pair}>{modules.length > 0 && <CourseCheck cta={cta} modules={modules.map((module) => ({ title: module.title, lessons: module.lessons.length }))} />}<PressButton href="#pricing" tone="dark" swap={price > 0 ? `${priceLabel}, once` : ""}>See the price</PressButton></div>
-      {showreel && <div className={css.feature}><div data-m="grow"><LoopFilm film={showreel} /><FilmButton film={showreel} plain={css.play} label={`Play ${showreel.title}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor" /></svg></FilmButton></div></div>}
-      <div className={css.rows}><h3>Who it’s for</h3><ul>{AUDIENCE.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      {[[showreel, css.onWide], [reelTall || showreel, css.onTall]].map(([film, only]) => film && <div className={only} key={only}><div className={css.feature} style={{ "--shape": film.ratio }}><div data-m="grow"><LoopFilm film={film} fit="own" sharp /><FilmButton film={film} plain={css.play} label={`Play ${film.title}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor" /></svg></FilmButton></div></div></div>)}
+      <div className={css.rows}><h3><Read>Who it’s for</Read></h3><ul>{AUDIENCE.map((item) => <li key={item}><Read>{item}</Read></li>)}</ul></div>
     </section>
 
     <section className={css.teacher} id="instructor">
       <div className={css.teacherPhoto}>{instructorFilm ? <LoopFilm film={{ youtube: instructorFilm, ratio: 9 / 16 }} /> : <Image src={portrait} alt="Idayat Ibrahim, AI video creator and Academy instructor" fill sizes="(max-width: 1099px) 100vw, 50vw" />}</div>
-      <div><h2>Learn from someone who does this every day.</h2>{INSTRUCTOR.map((paragraph) => <RevealText key={paragraph}>{paragraph}</RevealText>)}</div>
+      <div><h2><Read>Learn from someone who does this every day.</Read></h2>{INSTRUCTOR.map((paragraph) => <p key={paragraph}><Read>{paragraph}</Read></p>)}</div>
     </section>
 
     <section className={css.reasons}>
-      <h2>Everything you need to start, in one place.</h2>
-      <dl>{REASONS.map(([title, body]) => <div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
+      <h2><Read>Everything you need to start, in one place.</Read></h2>
+      <dl>{REASONS.map(([title, body]) => <div key={title}><dt><Read>{title}</Read></dt><dd><Read>{body}</Read></dd></div>)}</dl>
     </section>
 
+    {(stripWide || stripTall) && <section className={css.strip} aria-label="From Idayat’s portfolio">
+      <BothFilms wide={stripWide || stripTall} tall={stripTall} />
+      {[[stripWide || stripTall, css.onWide], [stripTall || stripWide, css.onTall]].map(([film, only]) => <div className={only} key={only}><div className={css.credit}><p>Made by Idayat<b>{film.title}</b></p><FilmButton film={film} size="small" swap="Play the film">Watch with sound</FilmButton></div></div>)}
+    </section>}
+
     <section className={css.certificate}>
-      <h2>{SCREEN.certificate}</h2>
+      <h2><Read>{SCREEN.certificate}</Read></h2>
       <NameCertificate academy={SCREEN.brand} course={course?.title || "your course"} signer="Idayat Ibrahim" />
     </section>
 
     <section className={css.pricing} id="pricing">
-      <h2>{SCREEN.pricing}</h2>
+      <h2><Read>{SCREEN.pricing}</Read></h2>
       {course && <PriceStage title={course.title} price={priceLabel} note={price > 0 ? "One-time payment" : ""} items={includes.list} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} />}
-      <ul className={css.soon}>{UPCOMING.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.body}</p><PressButton href={item.href || "/#contact"} tone="dark" size="small" swap={item.href ? "" : "Send a message"}>{item.href ? "Learn more" : "Ask about it"}</PressButton></li>)}</ul>
+      <ul className={css.soon}>{UPCOMING.map((item) => <li key={item.title}><h3><Read>{item.title}</Read></h3><p><Read>{item.body}</Read></p><PressButton href={item.href || "/#contact"} tone="dark" size="small" swap={item.href ? "" : "Send a message"}>{item.href ? "Learn more" : "Ask about it"}</PressButton></li>)}</ul>
     </section>
 
     <div className={css.ticker} aria-hidden="true"><p data-m="ticker">{[...topics, ...topics].map((topic, index) => <span key={index}>{topic}</span>)}</p></div>
 
     <section className={css.faq} id="questions">
-      <h2>Questions, answered.</h2>
-      <div>{FAQS.map(([question, answer]) => <details key={question}><summary>{question}<b aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
+      <h2><Read>Questions, answered.</Read></h2>
+      <div>{FAQS.map(([question, answer]) => <details key={question}><summary><Read>{question}</Read><b aria-hidden="true" /></summary><p><Read>{answer}</Read></p></details>)}</div>
       <p>Something else on your mind? <Link href="/#contact">Send a message</Link></p>
     </section>
 
     <section className={css.final}>
-      <LoopFilm film={heroFilm} />
+      <BothFilms wide={heroFilm} tall={finalTall} />
       <div><h2>Your first AI video is one lesson away.</h2><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton>
         <p>Need a video for your brand instead? <a href={booking} {...(booking.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>Book a call</a></p></div>
     </section>

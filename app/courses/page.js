@@ -1,3 +1,4 @@
+import { COVERS, shareCard } from "@/lib/content/share";
 import Link from "next/link";
 import PublicHeader from "@/Components/PublicHeader";
 import PublicFooter from "@/Components/PublicFooter";
@@ -7,7 +8,8 @@ import { getSiteContent } from "@/lib/data/site";
 import { getPublishedCourses } from "@/lib/data/courses";
 import { getPublicSocialLinks } from "@/lib/data/social";
 
-export const metadata = { title: "Courses", description: "Practical courses in AI filmmaking, visual storytelling and video production." };
+const description = "Practical courses in AI filmmaking, visual storytelling and video production.";
+export const metadata = { title: "Courses", description, ...shareCard({ title: "Courses | AI Video Creator Academy", description, url: "https://aivideocreator.cv/courses", image: COVERS.academy }) };
 export default async function CoursesPage() {
   const [site, courses, socialLinks] = await Promise.all([getSiteContent(), getPublishedCourses(), getPublicSocialLinks()]);
   const featured = courses.find(course => course.featured) || courses[0];

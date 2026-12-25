@@ -7,6 +7,7 @@ import "./communications.css";
 import "./screen.css";
 import { getSeoSettings } from "@/lib/data/settings";
 import PwaInstall from "@/Components/PwaInstall";
+import { COVERS } from "@/lib/content/share";
 import SiteLoader from "@/Components/site/SiteLoader";
 import ToastHost from "@/Components/ToastHost";
 import CreatorSchema from "@/Components/CreatorSchema";
@@ -17,7 +18,8 @@ export async function generateMetadata() {
   const seo = await getSeoSettings();
   let metadataBase;
   try { metadataBase = new URL(seo.canonicalUrl); } catch { metadataBase = new URL("https://aivideocreator.cv"); }
-  const images = seo.defaultOgImage ? [seo.defaultOgImage] : undefined;
+  // a small square profile photo makes a poor cover, so only a real one replaces ours
+  const images = [seo.defaultOgImage && !seo.defaultOgImage.includes("/profile_images/") ? seo.defaultOgImage : COVERS.portfolio];
   return {
     metadataBase,
     appleWebApp: { capable: true, title: "AI Video Creator", statusBarStyle: "default" },

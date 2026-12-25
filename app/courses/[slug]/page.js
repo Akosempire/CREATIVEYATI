@@ -1,3 +1,4 @@
+import { COVERS, shareCard } from "@/lib/content/share";
 import { notFound } from "next/navigation";
 import PublicHeader from "@/Components/PublicHeader";
 import PublicFooter from "@/Components/PublicFooter";
@@ -7,7 +8,13 @@ import { getPublicCourse, getStudentCourseAccess, coursePrice } from "@/lib/data
 import { formatPrice } from "@/lib/money/format";
 import { getPublicSocialLinks } from "@/lib/data/social";
 
-export async function generateMetadata({ params }) { const { slug } = await params; const course = await getPublicCourse(slug); return course ? { title: course.seoTitle || course.title, description: course.seoDescription || course.shortDescription, openGraph: { images: course.ogImageUrl || course.coverImageUrl ? [course.ogImageUrl || course.coverImageUrl] : [] } } : {}; }
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const course = await getPublicCourse(slug);
+  if (!course) return {};
+  const title = course.seoTitle || course.title, description = course.seoDescription || course.shortDescription, cover = course.ogImageUrl || course.coverImageUrl;
+  return { title, description, ...shareCard({ title, description, url: `https://aivideocreator.cv/courses/${slug}`, image: cover ? { url: cover, alt: course.title } : COVERS.academy }) };
+}
 
 export default async function CoursePage({ params }) {
   const { slug } = await params;

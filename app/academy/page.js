@@ -1,3 +1,4 @@
+import { COVERS, shareCard } from "@/lib/content/share";
 import Image from "next/image";
 import Link from "next/link";
 import CourseCheck from "@/Components/screen/CourseCheck";
@@ -31,7 +32,7 @@ export const metadata = {
   title: { absolute: "Learn AI Video Creation | Idayat Ibrahim Academy" },
   description: "The step-by-step recorded course that takes you from your first prompt to finished, paid-quality AI videos: realistic characters, AI video, CapCut editing and how to get clients.",
   alternates: { canonical: `${origin}/academy` },
-  openGraph: { title: "Learn AI video creation. Start earning from it.", description: "A step-by-step recorded course with Idayat Ibrahim: realistic characters, AI video, editing and how to get clients.", url: `${origin}/academy` },
+  ...shareCard({ title: "Learn AI video creation. Start earning from it.", description: "A step-by-step recorded course with Idayat Ibrahim: realistic characters, AI video, editing and how to get clients.", url: `${origin}/academy`, image: COVERS.academy }),
 };
 
 // module names are typed in capitals in the admin; read them as titles here

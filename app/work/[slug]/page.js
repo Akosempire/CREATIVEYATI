@@ -1,3 +1,4 @@
+import { COVERS, shareCard } from "@/lib/content/share";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PublicHeader from "@/Components/PublicHeader";
@@ -13,7 +14,9 @@ import { getPublicSocialLinks } from "@/lib/data/social";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params; const video = await getPublicVideo(slug);
-  return video ? { title: `${video.title} | Frame / Motion`, description: video.shortDescription } : {};
+  if (!video) return {};
+  const title = `${video.title} | Idayat Ibrahim`, description = video.shortDescription;
+  return { title: { absolute: title }, description, ...shareCard({ title, description, url: `https://aivideocreator.cv/work/${slug}`, image: video.coverImageUrl ? { url: video.coverImageUrl, alt: video.title } : COVERS.portfolio }) };
 }
 function creditLabel(credit) { if (typeof credit === "string") return credit; if (!credit || typeof credit !== "object") return ""; return [credit.role || credit.title, credit.name || credit.value].filter(Boolean).join(" — "); }
 

@@ -9,6 +9,7 @@ import NameCertificate from "@/Components/screen/NameCertificate";
 import PressButton from "@/Components/screen/PressButton";
 import PriceStage from "@/Components/screen/PriceStage";
 import RevealText from "@/Components/screen/RevealText";
+import StackOpening from "@/Components/site/StackOpening";
 import ScreenMotion from "@/Components/screen/ScreenMotion";
 import ScreenNav from "@/Components/screen/ScreenNav";
 import { countStudents, coursePrice, getPublicCourse, getPublishedCourses, getStudentCourseAccess } from "@/lib/data/courses";
@@ -85,6 +86,9 @@ export default async function AcademyPage() {
   const wide = films.filter((film) => film.ratio > 1.4 && film.youtube);
   const showreel = pickFilm(wide.find((film) => /showreel/i.test(film.title)) || wide[0] || films[0]);
   const heroFilm = pickFilm(wide.find((film) => /brand film|micro-drama|fashion/i.test(film.title)) || wide[0] || films[0]) || { poster: portrait, focal: "50% 24%" };
+  // the stack that falls after the loading screen: the hero film opens, the rest are the other work
+  const still = (film) => ({ src: `https://i.ytimg.com/vi/${film.youtube}/hq2.jpg`, ratio: film.ratio });
+  const stack = heroFilm.youtube ? [heroFilm, ...films.filter((film) => film.youtube && film.youtube !== heroFilm.youtube).slice(0, 6)].map(still) : [];
   const instructorFilm = getYouTubeId(FILM_LINKS.instructor || "");
   const spine = (title) => SPINES.find(([match]) => match.test(title))?.[1] || title;
   const moduleCopy = (module) => MODULE_COPY.find((item) => item.match.test(module.title))?.body || module.description;
@@ -103,10 +107,12 @@ export default async function AcademyPage() {
       links={[...courses.map((item) => [`/courses/${item.slug}`, item.title]), ["/academy#curriculum", "Every lesson"], ["/academy#instructor", "Your instructor"], ["/academy#pricing", "Pricing"], ["/academy#questions", "Questions"]]} />
     <ScreenMotion />
 
-    <section className={css.hero}>
+    <StackOpening name="academy" films={stack} target="[data-opens]" />
+    <section className={css.hero} data-opens="">
       <LoopFilm film={heroFilm} priority />
       <div>
         <h1 data-m="hero" aria-label={SCREEN.hero.join(" ")}>{SCREEN.hero.map((line) => <span key={line} aria-hidden="true"><span>{line}</span></span>)}</h1>
+        <p className={css.heroSub} data-m="hero-after">{SCREEN.heroSub}</p>
         <div className={css.pair} data-m="hero-after"><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton><FilmButton film={showreel} swap="See Idayat’s work">Watch the showreel</FilmButton></div>
         <Laurels items={laurels} />
       </div>

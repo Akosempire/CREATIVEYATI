@@ -14,7 +14,21 @@
 .site-loader span { white-space: nowrap; }
 .site-loader b { display: inline-block; min-width: 1.6em; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; }
 .site-loader[data-state="done"] { clip-path: inset(0 0 100% 0); visibility: hidden; pointer-events: none; }
+.site-loader span { transition: opacity .25s; }
+.site-loader[data-state="handoff"] span { opacity: 0; }
+.site-loader[data-state="handoff"] { animation: none; }
+.site-loader[data-state="gone"] { visibility: hidden; pointer-events: none; transition: none; animation: none; }
 .site-loader[data-state="cover"] { transition: none; animation: none; }
 html[data-no-loader] .site-loader { display: none; }
 @keyframes site-loader-bail { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .site-loader { transition: none; } }
+
+/* ---- stack opening: the films between the count and the page ----
+   each slot keeps its room in the column, so the one that opens leaves no gap */
+.stack-opening { position: fixed; inset: 0; z-index: 10000; overflow: hidden; visibility: hidden; --card-h: max(96px, 17svh); }
+.stack-opening[data-on] { visibility: visible; }
+.stack-black { position: absolute; inset: 0; background: #000; }
+.stack-column { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.stack-slot { flex: none; width: calc(var(--card-h) * 16 / 9); height: var(--card-h); }
+.stack-card { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; background: #0b1511; will-change: transform; }
+.stack-card img { display: block; width: 100%; height: 100%; object-fit: cover; }

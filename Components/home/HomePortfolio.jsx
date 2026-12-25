@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import StackOpening from "@/Components/site/StackOpening";
 import TopBar, { Avatar } from "@/Components/site/TopBar";
 import BookButton from "./BookButton";
 import ContactForm from "@/Components/ContactForm";
@@ -24,6 +25,7 @@ export default function HomePortfolio({ site, projects, socialLinks, page = "wor
   const cases = projects.slice(0, CASE_STUDY_COUNT);
   const shots = projects.slice(CASE_STUDY_COUNT);
   return <MotionConfig reducedMotion="user">
+    {page === "work" && <StackOpening name="home" films={stackOf(projects)} target=".hp-case .hp-mock" />}
     <div className="hp">
       <aside className="hp-panel">
         <TopBar site={site} className="tb-in-panel" />
@@ -48,6 +50,14 @@ export default function HomePortfolio({ site, projects, socialLinks, page = "wor
       <div className="hp-blur hp-blur-bottom" aria-hidden="true"><i /><i /><i /><i /></div>
     </div>
   </MotionConfig>;
+}
+
+// the stack that falls after the loading screen. the first project opens into its
+// own card, so it uses the card's cover; the rest are small stills from the films.
+function stackOf(projects) {
+  return projects.slice(0, 7).map((p, i) => (i && p.preview?.kind === "youtube"
+    ? { src: `https://i.ytimg.com/vi/${p.preview.id}/hq2.jpg`, ratio: p.ratio }
+    : { src: p.poster, photo: true, focal: p.focal }));
 }
 
 // ---- intro ----

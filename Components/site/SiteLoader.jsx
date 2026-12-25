@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LOADER_DONE } from "@/lib/motion/loader";
+import { LOADER_COUNTED, LOADER_DONE, currentOpening } from "@/lib/motion/loader";
 
 // the black count-to-100 screen, on every public page. it covers a full page
 // load, then the wait between pages. admin stays out of it, and so do lesson
@@ -39,9 +39,19 @@ export default function SiteLoader() {
       window.setTimeout(() => {
         if (job.current !== entry) return;
         job.current = null;
-        setState("done");
-        document.documentElement.setAttribute("data-loader", "done");
-        window.dispatchEvent(new Event(LOADER_DONE));
+        document.documentElement.setAttribute("data-loader", "opening");
+        window.dispatchEvent(new Event(LOADER_COUNTED));
+        let told = false;
+        const reveal = (how) => {
+          if (told) return;
+          told = true;
+          setState(how);
+          document.documentElement.setAttribute("data-loader", "done");
+          window.dispatchEvent(new Event(LOADER_DONE));
+        };
+        // the page's own scene, when it has one and can play it; else the wipe
+        if (currentOpening()?.(() => reveal("gone"))) { setState("handoff"); window.setTimeout(() => reveal("done"), 5000); }
+        else reveal("done");
       }, 160);
     }, Math.max(0, entry.least - (performance.now() - entry.began)));
   }, []);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { whenRevealed } from "@/lib/motion/loader";
+import { whenCounted, whenRevealed } from "@/lib/motion/loader";
 import PressButton from "./PressButton";
 import css from "@/app/academy/academy.module.css";
 
@@ -70,12 +70,13 @@ export function LoopFilm({ film, fit = "cover", priority = false }) {
   useEffect(() => {
     if (!id || window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return undefined;
     let observer;
-    const cancel = whenRevealed(() => {
+    // the hero film starts while the stack is still falling, so it is moving when it opens
+    const cancel = (priority ? whenCounted : whenRevealed)(() => {
       observer = new IntersectionObserver(([entry]) => { setLive(entry.isIntersecting); if (!entry.isIntersecting) setReady(false); }, { rootMargin: "10%" });
       if (box.current) observer.observe(box.current);
     });
     return () => { cancel(); observer?.disconnect(); };
-  }, [id]);
+  }, [id, priority]);
   const ratio = film?.ratio || 16 / 9;
   return <span className={css.loop} data-fit={fit} ref={box} aria-hidden="true" style={{ "--ratio": ratio }}>
     {id ? <img src={`https://i.ytimg.com/vi/${id}/hq2.jpg`} alt="" loading={priority ? "eager" : "lazy"} decoding="async" /> : film?.poster && <img src={film.poster} data-photo="" alt="" style={{ objectPosition: film.focal }} decoding="async" />}

@@ -13,6 +13,7 @@ import Read from "@/Components/screen/Read";
 import PublicFooter from "@/Components/PublicFooter";
 import StackOpening from "@/Components/site/StackOpening";
 import ScreenMotion from "@/Components/screen/ScreenMotion";
+import PriceBar from "@/Components/screen/PriceBar";
 import ScreenNav from "@/Components/screen/ScreenNav";
 import { countStudents, coursePrice, courseSale, getPublicCourse, getPublishedCourses, getStudentCourseAccess } from "@/lib/data/courses";
 import { getSiteContent } from "@/lib/data/site";
@@ -132,7 +133,7 @@ export default async function AcademyPage() {
       <div>
         <h1 data-m="hero" aria-label={SCREEN.hero.join(" ")}>{SCREEN.hero.map((line) => <span key={line} aria-hidden="true"><span>{line}</span></span>)}</h1>
         <p className={css.heroSub} data-m="hero-after"><Read timed>{SCREEN.heroSub}</Read></p>
-        <div className={css.pair} data-m="hero-after"><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton><FilmButton film={showreel} swap="See Idayat’s work">Watch the showreel</FilmButton></div>
+        <div className={css.pair} data-m="hero-after" data-priced=""><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton><FilmButton film={showreel} swap="See Idayat’s work">Watch the showreel</FilmButton></div>
         {sale && <p className={css.sale} data-m="hero-after"><s><span className={css.srOnly}>Was </span>{sale.was}</s><span>{sale.save}</span></p>}
         <Laurels items={laurels} />
       </div>
@@ -214,12 +215,13 @@ export default async function AcademyPage() {
       <p>Something else on your mind? <Link href="/#contact">Send a message</Link></p>
     </section>
 
-    <section className={css.final}>
+    <section className={css.final} data-priced="">
       <BothFilms wide={heroFilm} tall={finalTall} />
       <div><h2>Your first AI video is one lesson away.</h2><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton>
         <p>Need a video for your brand instead? <a href={booking} {...(booking.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>Book a call</a></p></div>
     </section>
 
+    {course && !enrolled && <PriceBar title={course.title} price={priceLabel} sale={sale} note={price > 0 ? "One-time payment" : "Free course"} cta={{ ...cta, swap, label: price > 0 ? "Enroll now" : "Enroll for free" }} />}
     <PublicFooter screen site={site} signedIn={Boolean(user)} here="/academy" />
   </main>;
 }

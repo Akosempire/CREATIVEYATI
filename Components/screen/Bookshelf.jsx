@@ -43,7 +43,7 @@ export default function Bookshelf({ course, modules, upcoming, price, sale, cta,
           {book ? <><p>{book.kind}{book.note && `, ${book.note}`}</p><h3><Read>{book.name}</Read></h3><p><Read>{book.body}</Read></p></> : <><p>{course.note}</p><h3><Read>{course.title}</Read></h3><p><Read>{course.body}</Read></p></>}
         </motion.div>
       </AnimatePresence>
-      <div className={css.buy}>
+      <div className={css.buy} data-priced="">
         <p>{price}{sale && <s><span className={css.srOnly}>Was </span>{sale.was}</s>}</p>
         <div><PressButton href={cta.href} swap={cta.swap}>{cta.label}</PressButton><PressButton href={more} tone="dark" swap="See the course">Learn more</PressButton></div>
       </div>

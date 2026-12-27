@@ -20,7 +20,7 @@ export default function PriceStage({ title, price, sale, note, items, cta }) {
     event.currentTarget.style.setProperty("--px", `${event.clientX - area.left}px`);
     event.currentTarget.style.setProperty("--py", `${event.clientY - area.top}px`);
   }
-  return <div className={css.slab} ref={box} onPointerMove={follow}>
+  return <div className={css.slab} data-priced="" ref={box} onPointerMove={follow}>
     <div className={css.offer}>
       <h3>{title}</h3>
       {sale && <p className={css.sale}><s><span className={css.srOnly}>Was </span>{sale.was}</s><span>{sale.save}</span></p>}

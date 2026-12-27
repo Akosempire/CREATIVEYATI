@@ -1,0 +1,21 @@
+/* rides under the menu (80) and the film window (90) */
+.bar { position: fixed; z-index: 55; bottom: max(18rem, env(safe-area-inset-bottom)); left: 50%; display: flex; width: max-content; max-width: calc(100vw - 24rem); align-items: center; gap: 28rem; padding: 12rem 12rem 12rem 24rem; border-radius: 22rem; background: #0b1310; box-shadow: inset 0 0 0 1px #ffffff33, 0 24rem 60rem -12rem #000; color: #fff; white-space: nowrap; transform: translate(-50%, calc(100% + 40rem)); visibility: hidden; transition: transform .55s cubic-bezier(.22, 1, .36, 1), visibility 0s .55s; }
+.bar[data-shown] { transform: translate(-50%, 0); visibility: visible; transition: transform .7s cubic-bezier(.22, 1.2, .36, 1), visibility 0s; }
+.title { display: grid; gap: 3rem; padding-right: 28rem !important; border-right: 1px solid #ffffff33; font-size: 14rem; line-height: 1.25; }
+.title b { max-width: 300rem; overflow: hidden; font-size: 16rem; font-weight: 600; letter-spacing: -.02em; text-overflow: ellipsis; }
+.title span { color: #ffffffc2; }
+.price { display: flex; align-items: center; gap: 12rem; line-height: 1; }
+.price strong { font-size: 27rem; font-weight: 600; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.price s { color: #ffffffc2; font-size: 17rem; letter-spacing: -.02em; }
+.save { padding: 6rem 12rem; border-radius: 99rem; background: #fff; color: #174c38; font-size: 14rem; font-weight: 600; letter-spacing: -.01em; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 1000px) { .title { display: none; } }
+@media (max-width: 760px) {
+  .bar { right: 12rem; left: 12rem; width: auto; max-width: none; justify-content: space-between; gap: 12rem; bottom: max(12rem, env(safe-area-inset-bottom)); padding: 11rem 11rem 11rem 18rem; transform: translateY(calc(100% + 40rem)); }
+  .bar[data-shown] { transform: none; }
+  .price { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6rem 9rem; }
+  .price strong { grid-column: 1 / -1; font-size: 25rem; }
+  .price s { font-size: 15rem; } .save { padding: 0; background: none; color: #6fcba5; font-size: 14rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bar, .bar[data-shown] { transition: none; } }

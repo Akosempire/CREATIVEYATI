@@ -184,3 +184,20 @@
  .invoice-lines tr{break-inside:avoid}.invoice-lines thead{display:table-header-group}
  .student-bottom-nav{display:none!important}
 }
+
+/* ---- price, delete and uploads ---- */
+.admin-shell .course-price-cell{display:grid;justify-items:start;gap:6px}
+.admin-shell .course-row-actions{grid-auto-flow:row;flex-wrap:wrap;align-items:center}
+.admin-shell .course-row-actions a{display:inline-flex;align-items:center;min-height:32px}
+.admin-shell :is(.course-price-cell,.course-row-actions)>.button{min-height:36px;padding:7px 12px;font-size:13px}
+.admin-shell .admin-dialog{margin:auto;white-space:normal;text-align:left;border-radius:12px}
+.admin-shell .admin-dialog h2{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.admin-shell .admin-dialog p{font-size:14px;color:#4E5247}
+.admin-shell .admin-dialog p.form-error{color:#922B24}
+.admin-dialog-field{display:grid;gap:6px;margin-bottom:16px;font-size:14px;font-weight:600}
+.admin-dialog-check{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:12px;font-size:14px}
+.admin-dialog-check input{width:20px;height:20px;accent-color:#11120E}
+.upload-name{display:grid;gap:3px;max-width:340px;overflow-wrap:anywhere}
+.upload-name small{color:#605E58}
+:is(.cw-price-live,.cw-delete){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding:18px;border:1px solid #D6D8CE;border-radius:12px}
+:is(.cw-price-live,.cw-delete) p{margin:0;max-width:60ch}

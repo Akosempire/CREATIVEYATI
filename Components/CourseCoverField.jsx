@@ -93,7 +93,7 @@ export default function CourseCoverField({ course }) {
     <Input type="hidden" name="coverWidth" value={dimensions.width} /><Input type="hidden" name="coverHeight" value={dimensions.height} />
     <div className="cover-uploader-heading">
       <div><strong>Course cover image</strong><small>16:9 · recommended 1920 x 1080 · minimum 1280 x 720 · maximum 8MB</small></div>
-      <div className="cover-uploader-actions"><button type="button" onClick={() => inputRef.current?.click()} disabled={busy}>{url ? "Upload replacement" : "Upload image"}</button></div>
+      <div className="cover-uploader-actions"><button type="button" onClick={() => inputRef.current?.click()} disabled={busy}>{url ? "Upload replacement" : "Upload image"}</button>{url && !busy && <button type="button" onClick={() => changeUrl("")}>Remove image</button>}</div>
     </div>
     <Input ref={inputRef} className="cover-file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif" onChange={(event) => chooseFile(event.target.files?.[0])} />
     <label className="course-cover-url">Or paste an image URL<Input type="url" name="coverImageUrl" value={url} onChange={(event) => changeUrl(event.target.value)} placeholder="https://…" /></label>

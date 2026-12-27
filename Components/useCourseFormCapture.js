@@ -23,16 +23,20 @@ export default function useCourseFormCapture(onChange) {
     function capture() {
       if (queued) return;
       queued = true;
-      queueMicrotask(() => {
-        queued = false;
+      // wait for react's own onchange. a microtask runs before it, and the redraw
+      // that follows puts the old value back in the field (the price that would not change)
+      setTimeout(function read() {
         if (!active) return;
+        // a locked form reads as empty, so wait until it opens again
+        if (form.closest("fieldset:disabled")) return setTimeout(read, 100);
+        queued = false;
         const next = values();
         const serialized = JSON.stringify(next);
         if (serialized !== previous) {
           previous = serialized;
           callback.current?.(next);
         }
-      });
+      }, 0);
     }
     // Include text entered into server-rendered controls before hydration completed.
     if (

@@ -11,6 +11,14 @@ async function saveWorkspace(id, revision, document) {
   return result;
 }
 import { AUTOSAVE_DELAY } from "@/lib/course-workspace";
+// the database hands a draft back with its keys in another order, so compare what
+// it says, not how it is written. otherwise a saved draft looks unsaved and the
+// whole form locks behind the recovery question.
+function sameDraft(a, b) {
+  const tidy = (value) => Array.isArray(value) ? value.map(tidy) : value && typeof value === "object"
+    ? Object.fromEntries(Object.keys(value).sort().filter((key) => value[key] !== undefined).map((key) => [key, tidy(value[key])])) : value;
+  return JSON.stringify(tidy(a)) === JSON.stringify(tidy(b));
+}
 export default function useCourseWorkspace(
   initial,
   debounce = AUTOSAVE_DELAY,
@@ -139,8 +147,10 @@ export default function useCourseWorkspace(
         const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
         if (
           stored?.document &&
-          JSON.stringify(stored.document) !== JSON.stringify(openingDocument.current)
+          sameDraft(stored.document, openingDocument.current)
         ) {
+          localStorage.removeItem(storageKey);
+        } else if (stored?.document) {
           paused.current = true;
           queueMicrotask(() => setRecovery(stored));
         }

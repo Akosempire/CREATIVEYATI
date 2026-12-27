@@ -24,6 +24,8 @@ import {
   restoreWorkspaceVersion,
   reloadWorkspaceFromLive,
 } from "@/app/admin/course-workspace-actions";
+import { moveCourse, updateCoursePrice } from "@/app/admin/library-actions";
+import ConfirmAction from "@/Components/ConfirmAction";
 import { notify } from "@/Components/ToastHost";
 const steps = [
   ["details", "Basic information"],
@@ -189,10 +191,34 @@ export default function CourseWorkspace({
       setBusy(false);
     }
   }
+  // the price can go live by itself, without the full publishing checklist
+  async function priceLive() {
+    setBusy(true);
+    try {
+      if (!(await w.save())) return;
+      const now = w.current.current;
+      const result = await updateCoursePrice(doc.id, {
+        isFree: now.isFree,
+        price: String((now.priceMinor || 0) / 100),
+        salePrice: now.discountedPriceMinor == null ? "" : String(now.discountedPriceMinor / 100),
+        currency: now.currency,
+        saleStartsAt: now.saleStartsAt || "",
+        saleEndsAt: now.saleEndsAt || "",
+      });
+      if (!result.ok) {
+        w.setError(result.error);
+        return;
+      }
+      if (result.document) w.accept(result);
+      notify(result.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   async function lifecycle(intent) {
     if (
       !window.confirm(
-        `${intent === "restore" ? "Restore as a private draft" : intent === "delete" ? "Move this course to trash" : intent === "unpublish" ? "Unpublish this course" : "Archive this course"}? Student records will be retained.`,
+        `${intent === "restore" ? "Restore as a private draft" : intent === "unpublish" ? "Unpublish this course" : "Archive this course"}? Student records will be retained.`,
       )
     )
       return;
@@ -207,7 +233,6 @@ export default function CourseWorkspace({
       w.accept(result);
       setStatus(result.status);
       notify("Course status updated.");
-      if (intent === "delete") router.push("/admin/courses?view=trash");
     } finally {
       setBusy(false);
     }
@@ -299,7 +324,7 @@ export default function CourseWorkspace({
       <div className="cw-save-bar">
         <span role="status" aria-live="polite">
           {w.offline
-            ? "Offline ? changes kept in this browser"
+            ? "Offline · changes kept in this browser"
             : {
                 saved: "All changes saved",
                 unsaved: "Unsaved changes",
@@ -408,6 +433,14 @@ export default function CourseWorkspace({
             }
           />
         )}
+        {step === "pricing" && status === "published" && (
+          <div className="cw-price-live">
+            <p>Students keep seeing the old price until you put the new one on the website.</p>
+            <Button type="button" onClick={priceLive}>
+              Update live price
+            </Button>
+          </div>
+        )}
         {step === "curriculum" && (
           <>
             <div className="cw-builder-heading"><h3>Course content</h3><p>Add a module, name your lesson, then upload its video. Changes save automatically.</p></div>
@@ -436,7 +469,7 @@ export default function CourseWorkspace({
                   setDrag(null);
                 }}
               >
-                <details className="cw-organize"><summary>Module options</summary><div className="cw-module-toolbar">
+                <details className="cw-organize"><summary>Move, copy or delete this module</summary><div className="cw-module-toolbar">
                   <span
                     draggable
                     onDragStart={() => setDrag({ type: "module", index })}
@@ -712,7 +745,7 @@ export default function CourseWorkspace({
                 {issues.map((issue, i) => (
                   <li key={i}>
                     <Button variant="ghost" onClick={() => go(issue)}>
-                      {issue.message} ?
+                      {issue.message}
                     </Button>
                   </li>
                 ))}
@@ -732,6 +765,12 @@ export default function CourseWorkspace({
                   ? "Update published course"
                   : "Publish course"}
             </Button>
+            <div className="cw-delete">
+              <p>Finished with this course?</p>
+              <ConfirmAction label="Delete course" title={`Delete ${doc.title || "this course"}?`} action={moveCourse} args={[doc.id, "delete"]} goTo="/admin/courses?view=trash">
+                <p>It leaves the website now and moves to Trash, where you can restore it or delete it forever. Student records are kept.</p>
+              </ConfirmAction>
+            </div>
             <details className="cw-lifecycle">
               <summary>Course lifecycle & version history</summary>
               <div className="cw-module-toolbar">
@@ -758,9 +797,6 @@ export default function CourseWorkspace({
                     Archive
                   </Button>
                 )}
-                <Button variant="danger" onClick={() => lifecycle("delete")}>
-                  Move to trash
-                </Button>
                 <Button
                   variant="secondary"
                   onClick={async () => {

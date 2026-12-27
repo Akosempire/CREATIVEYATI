@@ -48,6 +48,8 @@ html:has(.page) :global(.pwa-install) { display: none; }
 /* ---- hero ---- */
 .page > .hero { position: relative; display: grid; align-items: end; min-height: 100svh; padding: 110rem 24rem 56rem; isolation: isolate; }
 .hero .pair, .hero .laurels { justify-content: flex-start; }
+.sale { display: flex; align-items: center; gap: 12rem; margin-top: 26rem !important; color: #fff; font-size: 20rem; line-height: 1.2; }
+.sale > span { padding: 5rem 12rem; border-radius: 99rem; background: #174c38; font-size: 16rem; font-weight: 600; }
 .hero .loop, .final .loop { z-index: -1; }
 .hero .loop::after, .final .loop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#000000a8, #00000094 45%, #000 100%); }
 .hero h1 { margin: 0 0 20rem; font-size: 50rem; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
@@ -107,6 +109,7 @@ html:has(.page) :global(.pwa-install) { display: none; }
 .others h3 { font-size: 30rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
 .others article > p:not(.price) { color: var(--dim); }
 .price { font-size: 36rem; font-weight: 600; letter-spacing: -.045em; }
+.price s { margin-left: 12rem; color: var(--dim); font-size: 19rem; font-weight: 400; letter-spacing: -.02em; }
 
 /* ---- lessons ---- */
 .syllabus details, .faq details { border-top: 1px solid var(--line); }

@@ -11,7 +11,7 @@ const spring = { type: "spring", stiffness: 260, damping: 20 };
 
 // a bookcase: the course faces out in its real cover, its modules stand beside
 // it. pick any book and it slides forward while the label below changes.
-export default function Bookshelf({ course, modules, upcoming, price, cta, more }) {
+export default function Bookshelf({ course, modules, upcoming, price, sale, cta, more }) {
   const still = useStill();
   const books = [
     ...modules.map((module, index) => ({ key: module.id, name: module.title, short: module.short, kind: `Module ${index + 1}`, note: module.note, body: module.body })),
@@ -44,7 +44,7 @@ export default function Bookshelf({ course, modules, upcoming, price, cta, more 
         </motion.div>
       </AnimatePresence>
       <div className={css.buy}>
-        <p>{price}</p>
+        <p>{price}{sale && <s><span className={css.srOnly}>Was </span>{sale.was}</s>}</p>
         <div><PressButton href={cta.href} swap={cta.swap}>{cta.label}</PressButton><PressButton href={more} tone="dark" swap="See the course">Learn more</PressButton></div>
       </div>
     </div>

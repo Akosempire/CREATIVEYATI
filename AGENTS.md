@@ -49,6 +49,8 @@ The academy is a dark screening room in the brand's own colour and type: black, 
 - `Components/PublicFooter.jsx` + `Components/site/site-foot.css` is the only footer: `screen` for the black academy version, otherwise white with a book-a-call line. The homepage, services and about pages end in their contact section instead.
 - Shared-link covers: `lib/content/share.js` (`shareCard()` sets openGraph and twitter together) and `public/share/*.jpg`, 1200x630, with the bottom left kept empty for the title x prints there.
 - Admin price, delete and uploads: `app/admin/library-actions.js` (used by `CoursePriceEditor`, `CourseRowActions`, `ConfirmAction` and the editor's "Update live price"). A direct price change writes `courses` and the private draft together and keeps `course_workspaces.base_updated_at` equal to `courses.updated_at`, or the editor reports a conflict. A course with orders, enrolments or certificates can only go to Trash. `lib/data/uploads.js` lists stored files and what uses them; a file in use can't be deleted.
+- A running sale is `courseSale(course)` in `lib/data/courses.js` (`was`, `save`); show it wherever a price is shown.
+- With `useStill()`, change motion's `transition` and never `initial`: flipping `initial` to false after load leaves the element hidden for reduced-motion visitors.
 - `useCourseFormCapture` must read the form after React's own onChange (`setTimeout`, not a microtask), or controlled fields snap back while typing.
 - Quotes and figures must be real: client quotes are labelled as clients, `REVIEWS` is for students.
 

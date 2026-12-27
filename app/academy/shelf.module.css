@@ -52,6 +52,11 @@
 .offer { position: relative; display: flex; flex-direction: column; margin: 12rem; padding: 40rem; border-radius: 20rem; background: radial-gradient(120% 90% at 0% 0%, #2a7457, #174c38 46%, #0f3426); box-shadow: inset 0 1px 0 #ffffff4d; }
 .offer h3 { font-size: 25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
 .figure { display: flex; margin-top: auto !important; padding-top: 76rem !important; font-size: 88rem; font-weight: 600; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
+/* the old price and the saving, sitting right on top of the new price */
+.sale { display: flex; align-items: center; gap: 14rem; margin-top: auto !important; padding-top: 60rem !important; font-size: 27rem; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
+.sale s { color: #ffffffd9; } .sale > span { padding: 6rem 14rem; border-radius: 99rem; background: #fff; color: #174c38; font-size: 17rem; font-weight: 600; letter-spacing: -.01em; }
+.sale ~ .figure { margin-top: 0 !important; padding-top: 10rem !important; }
+.buy s { display: block; margin-top: 8rem; color: #ffffffc2; font-size: 21rem; font-weight: 400; letter-spacing: -.02em; }
 .figure span { display: block; overflow: hidden; padding: .04em .012em .1em; }
 .figure i { display: block; font-style: normal; }
 .note { margin: 2rem 0 34rem !important; color: #ffffffd9; font-size: 17rem; }

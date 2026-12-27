@@ -14,7 +14,7 @@ import PublicFooter from "@/Components/PublicFooter";
 import StackOpening from "@/Components/site/StackOpening";
 import ScreenMotion from "@/Components/screen/ScreenMotion";
 import ScreenNav from "@/Components/screen/ScreenNav";
-import { countStudents, coursePrice, getPublicCourse, getPublishedCourses, getStudentCourseAccess } from "@/lib/data/courses";
+import { countStudents, coursePrice, courseSale, getPublicCourse, getPublishedCourses, getStudentCourseAccess } from "@/lib/data/courses";
 import { getSiteContent } from "@/lib/data/site";
 import { getPublicSocialLinks } from "@/lib/data/social";
 import { getShowcase } from "@/lib/data/showcase";
@@ -70,6 +70,7 @@ export default async function AcademyPage() {
   const enrolled = Boolean(access?.enrolled);
 
   const price = course ? coursePrice(course) : 0;
+  const sale = course && !enrolled ? courseSale(course) : null;
   const priceLabel = !course ? "" : price === 0 ? "Free" : formatPrice(price, course.currency);
   const cta = !course ? { label: "Ask about training", href: "/#contact" }
     : enrolled ? { label: "Continue learning", href: `/learn/${course.slug}` }
@@ -132,6 +133,7 @@ export default async function AcademyPage() {
         <h1 data-m="hero" aria-label={SCREEN.hero.join(" ")}>{SCREEN.hero.map((line) => <span key={line} aria-hidden="true"><span>{line}</span></span>)}</h1>
         <p className={css.heroSub} data-m="hero-after"><Read timed>{SCREEN.heroSub}</Read></p>
         <div className={css.pair} data-m="hero-after"><PressButton href={cta.href} swap={swap}>{cta.label}</PressButton><FilmButton film={showreel} swap="See Idayat’s work">Watch the showreel</FilmButton></div>
+        {sale && <p className={css.sale} data-m="hero-after"><s><span className={css.srOnly}>Was </span>{sale.was}</s><span>{sale.save}</span></p>}
         <Laurels items={laurels} />
       </div>
       <FilmSwitch />
@@ -157,8 +159,8 @@ export default async function AcademyPage() {
       <h2><Read>{SCREEN.shelf}</Read></h2>
       <Bookshelf course={{ title: course.title, cover: course.coverImageUrl, focal: `${course.coverFocalX}% ${course.coverFocalY}%`, body: course.shortDescription || HERO.body, note: `The whole course${stats.lessonCount ? `, ${stats.lessonCount} lessons` : ""}` }}
         modules={modules.map((module) => ({ id: module.id, title: module.title, short: spine(module.title), note: moduleNote(module), body: moduleCopy(module) }))}
-        upcoming={UPCOMING.map(({ title, short, body }) => ({ title, short, body }))} price={priceLabel} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} more={`/courses/${course.slug}`} />
-      {others.length > 0 && <div className={css.others}>{others.map((item) => <article key={item.id}><h3>{item.title}</h3><p>{item.shortDescription}</p><p className={css.price}>{coursePrice(item) ? formatPrice(coursePrice(item), item.currency) : "Free"}</p><PressButton href={`/courses/${item.slug}`} tone="dark" swap="See the course">Learn more</PressButton></article>)}</div>}
+        upcoming={UPCOMING.map(({ title, short, body }) => ({ title, short, body }))} price={priceLabel} sale={sale} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} more={`/courses/${course.slug}`} />
+      {others.length > 0 && <div className={css.others}>{others.map((item) => <article key={item.id}><h3>{item.title}</h3><p>{item.shortDescription}</p><p className={css.price}>{coursePrice(item) ? formatPrice(coursePrice(item), item.currency) : "Free"}{courseSale(item) && <s><span className={css.srOnly}>Was </span>{courseSale(item).was}</s>}</p><PressButton href={`/courses/${item.slug}`} tone="dark" swap="See the course">Learn more</PressButton></article>)}</div>}
     </section>}
 
     {modules.length > 0 && <section className={css.syllabus} id="curriculum">
@@ -200,7 +202,7 @@ export default async function AcademyPage() {
 
     <section className={css.pricing} id="pricing">
       <h2><Read>{SCREEN.pricing}</Read></h2>
-      {course && <PriceStage title={course.title} price={priceLabel} note={price > 0 ? "One-time payment" : ""} items={includes.list} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} />}
+      {course && <PriceStage title={course.title} price={priceLabel} sale={sale} note={price > 0 ? "One-time payment" : ""} items={includes.list} cta={{ ...cta, swap, label: enrolled ? "Continue learning" : "Enroll now" }} />}
       <ul className={css.soon}>{UPCOMING.map((item) => <li key={item.title}><h3><Read>{item.title}</Read></h3><p><Read>{item.body}</Read></p><PressButton href={item.href || "/#contact"} tone="dark" size="small" swap={item.href ? "" : "Send a message"}>{item.href ? "Learn more" : "Ask about it"}</PressButton></li>)}</ul>
     </section>
 

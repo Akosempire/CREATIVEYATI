@@ -87,3 +87,8 @@ section.top { display: grid; grid-template-columns: minmax(0, 520rem) minmax(0, 
   .outcomes { grid-template-columns: minmax(0, 1fr); gap: 24rem; }
   .teacher { grid-template-columns: minmax(0, 1fr); gap: 26rem; } .teacher > div:first-child { aspect-ratio: 1; }
 }
+
+/* ---- the saving ---- */
+.save { display: inline-block; padding: 6rem 13rem; border-radius: 99rem; background: #fff; color: #174c38; font-size: 15rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; vertical-align: middle; white-space: nowrap; }
+.figure .save { margin-left: 12rem; }
+.price s, .figure s { color: #ffffffd9; font-size: 21rem; }

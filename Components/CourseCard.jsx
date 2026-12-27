@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { coursePrice } from "@/lib/data/courses";
+import { coursePrice, courseSale } from "@/lib/data/courses";
 import { courseLength } from "@/lib/course-format";
 import { formatPrice } from "@/lib/money/format";
 
 export default function CourseCard({ course }) {
-  const price = coursePrice(course);
+  const price = coursePrice(course), sale = courseSale(course);
   const meta = [courseLength(course), course.difficulty].filter(Boolean);
   return <article className="course-card">
     <Link href={`/courses/${course.slug}`}>
@@ -16,7 +16,7 @@ export default function CourseCard({ course }) {
         <p>{course.shortDescription}</p>
         {meta.length > 0 && <ul className="course-card-meta">{meta.map((item) => <li key={item}>{item}</li>)}</ul>}
         <div className="course-card-foot">
-          <strong>{price === 0 ? "Free" : formatPrice(price, course.currency)}</strong>
+          <strong>{price === 0 ? "Free" : formatPrice(price, course.currency)}{sale && <> <s className="course-card-was"><span className="course-card-was-word">Was </span>{sale.was}</s></>}</strong>
           <span className="course-card-cta">{price === 0 ? "Start learning" : "Buy course"}<span aria-hidden="true"> →</span></span>
         </div>
       </div>

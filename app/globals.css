@@ -2105,3 +2105,7 @@ body:has(.admin-shell.is-nav-open) { overflow: hidden; }
 .project-media--project-page[data-playing="false"][data-cover-orientation="portrait"] { width: min(100%, 460px); }
 .project-media--project-page[data-playing="false"][data-cover-orientation="square"] { width: min(100%, 620px); }
 .project-media--admin-preview[data-playing="false"][data-cover-orientation="portrait"] { width: min(100%, 300px); margin-inline: auto; }
+
+/* ---- old price on a course card ---- */
+.course-card-was { margin-left:6px; font-size:.8em; font-weight:400; opacity:.8; }
+.course-card .course-card-was .course-card-was-word { position:absolute!important; width:1px!important; height:1px!important; overflow:hidden; white-space:nowrap; clip-path:inset(50%); }

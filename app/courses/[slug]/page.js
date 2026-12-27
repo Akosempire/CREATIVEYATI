@@ -10,7 +10,7 @@ import ScreenNav from "@/Components/screen/ScreenNav";
 import { AUDIENCE, FAQS, INSTRUCTOR, MODULE_COPY, REASONS, courseIncludes } from "@/lib/content/academy";
 import { COVERS, shareCard } from "@/lib/content/share";
 import { courseLength, courseStats, formatDuration, moduleDuration, readDescription, titleCase } from "@/lib/course-format";
-import { coursePrice, getPublicCourse, getStudentCourseAccess } from "@/lib/data/courses";
+import { coursePrice, courseSale, getPublicCourse, getStudentCourseAccess } from "@/lib/data/courses";
 import { getSiteContent } from "@/lib/data/site";
 import { getStudentUser } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/money/format";
@@ -47,7 +47,7 @@ export default async function CoursePage({ params }) {
   const free = lessons.find((lesson) => lesson.isPreview);
 
   const price = coursePrice(course), priceLabel = price === 0 ? "Free" : formatPrice(price, course.currency);
-  const before = price > 0 && price < course.priceMinor ? formatPrice(course.priceMinor, course.currency) : "";
+  const sale = courseSale(course), before = sale?.was || "";
   const cta = enrolled ? { label: completed ? "Continue learning" : "Start the course", href: `/learn/${course.slug}`, swap: "Pick up where you left off" }
     : { label: price === 0 ? "Enroll for free" : "Enroll now", href: `/checkout/${course.id}`, swap: "Start lesson 1 today" };
 
@@ -76,7 +76,7 @@ export default async function CoursePage({ params }) {
         {course.shortDescription && <p className={css.lede} data-m="hero-after"><Read timed>{course.shortDescription}</Read></p>}
         <ul className={css.facts} data-m="hero-after">{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
         <div className={css.buy} data-m="hero-after">
-          {enrolled ? <p className={css.price}><span>{completed} of {lessons.length} lessons done</span></p> : <p className={css.price}><strong>{priceLabel}</strong>{before && <s><span className={room.srOnly}>Was </span>{before}</s>}{price > 0 && <span>One-time payment</span>}</p>}
+          {enrolled ? <p className={css.price}><span>{completed} of {lessons.length} lessons done</span></p> : <p className={css.price}><strong>{priceLabel}</strong>{before && <s><span className={room.srOnly}>Was </span>{before}</s>}{sale && <b className={css.save}>{sale.save}</b>}{price > 0 && <span>One-time payment</span>}</p>}
           <div><PressButton href={cta.href} swap={cta.swap}>{cta.label}</PressButton>
             {promo ? <FilmButton film={{ youtube: promo, title: `${course.title}, the preview`, ratio: course.promotionalAspectRatio }} tone="dark" swap="Play the preview">Watch the preview</FilmButton>
               : free && !enrolled ? <PressButton href={`/courses/${course.slug}/preview/${free.id}`} tone="dark" swap="No payment needed">Watch a free lesson</PressButton>
@@ -142,7 +142,7 @@ export default async function CoursePage({ params }) {
         <div className={css.card}>
           <div className={css.offer}>
             <p>{course.title}</p>
-            {enrolled ? <p className={css.figure}>{completed}<small> of {lessons.length} lessons done</small></p> : <p className={css.figure}>{priceLabel}{before && <s><span className={room.srOnly}>Was </span>{before}</s>}</p>}
+            {enrolled ? <p className={css.figure}>{completed}<small> of {lessons.length} lessons done</small></p> : <p className={css.figure}>{priceLabel}{before && <s><span className={room.srOnly}>Was </span>{before}</s>}{sale && <b className={css.save}>{sale.save}</b>}</p>}
             {enrolled ? <span className={css.track} aria-hidden="true"><i style={{ width: `${lessons.length ? completed / lessons.length * 100 : 0}%` }} /></span> : price > 0 && <p>One-time payment</p>}
             <PressButton href={cta.href} swap={cta.swap} tone="white" wide>{cta.label}</PressButton>
           </div>

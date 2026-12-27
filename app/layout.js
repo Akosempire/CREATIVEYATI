@@ -23,7 +23,8 @@ export async function generateMetadata() {
   return {
     metadataBase,
     appleWebApp: { capable: true, title: "AI Video Creator", statusBarStyle: "default" },
-    icons: { apple: "/pwa/icon-192.png" },
+    // idayat's photo, cut from public/idayat-ibrahim.jpg
+    icons: { icon: [{ url: "/favicon.ico", sizes: "16x16 32x32 48x48" }, { url: "/favicon-192.png", sizes: "192x192", type: "image/png" }], apple: { url: "/apple-touch-icon.png", sizes: "180x180" } },
     title: { default: seo.siteTitle, template: `%s | ${seo.siteTitle}` },
     description: seo.siteDescription,
     alternates: { canonical: seo.canonicalUrl },
